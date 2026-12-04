@@ -19,8 +19,8 @@ hero → first（はじめての方へ・行ける場所）→ story（想い・
 - 更新したら `sitemap.xml` の `<lastmod>` を当日にする
 
 ## 未確定（★コメントの場所）
-- Facebook URL（`facebook.com/REPLACE`）
-- Googleフォーム2つ（`REPLACE_ORDER_FORM` / `REPLACE_CONTACT_FORM`）
+- Facebook URL（未定のためリンクを外している。★コメントの位置に戻す）
+- Googleフォーム2つ（未作成。今は問い合わせボタンをすべてLINE公式へ向けている。フォームができたら ★コメントの href を差し替え、FAQの文言も戻す）
 - 唐澤農園の自販機の時間・売っているもの（場所はGoogleマップ「唐澤農園（矢切ネギ販売所）」にリンク済み）
 - （確定）まつどSDGsノウエンのInstagramは @matsudo_sdgs
 
