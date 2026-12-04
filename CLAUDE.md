@@ -10,6 +10,7 @@
 ## 構成（index.html 1ファイル。CSSも同じファイル）
 hero → first（はじめての方へ・行ける場所）→ story（想い・人）→ history（はじまり）→ seasons（畑の一年）→ gallery → day（体験の日の流れ・FAQ）→ news → events → support（関わり方）→ future（やってみたいこと）→ partners（仲間）→ contact
 - 各セクションの `id` は変えない
+- 別ページ：`camp-report.html`（防災キャンプのレポート）、`bizcon.html`（ビジコン優勝のお知らせ）。お知らせ欄からリンク。新しいページを足したら `sitemap.xml` にも追加
 
 ## よくある更新
 - **お知らせ**：`<ul class="news">` の一番上に `<li><time>2026.12</time><span>…</span></li>` を追加。5件程度を目安に古いものを消す
