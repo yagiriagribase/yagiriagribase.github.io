@@ -26,7 +26,7 @@ hero → first（はじめての方へ・行ける場所）→ story（想い・
 
 ## リンク
 - LINE公式：https://line.me/R/ti/p/@195vovou
-- 仲間のInstagram：@yakiri_kindergarten / @asobipark_yakirino / @yakiri_kosodatecafe / @bosai_skill_lab（防災スキルラボ）、松本巨志建築設計事務所 matsumotooshi.com
+- 仲間のInstagram：@yakiri_kindergarten / @asobipark_yakirino / @yakiri_kosodatecafe / @bosai_skill_lab（防災スキルラボ） / @fryoji55（矢切PACE）、松本巨志建築設計事務所 matsumotooshi.com
 
 ## 表現ルール
 - 行政との連携は、決まっていないものを「連携済み」と書かない
