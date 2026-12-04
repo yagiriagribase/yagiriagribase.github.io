@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yagiriagribase.github.io/yagiriagribase/sitemap.xml
