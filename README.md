@@ -22,7 +22,7 @@ CLAUDE.md      … Claude Code への更新ルール
 3. リポジトリの「Settings」→「Pages」
    - Source: `Deploy from a branch` / Branch: `main` ・ `/ (root)` → Save
 4. 1〜2分後に `https://（GitHubユーザー名）.github.io/yagiri-agribase/` で公開されます
-5. ファイル内の 公開URLは https://yagiriagribase.github.io/yagiriagribase/ （リポジトリ名を変えたら index.html / robots.txt / sitemap.xml のURLも直す）
+5. ファイル内の 公開URLは https://yagiriagribase.github.io/ （リポジトリ名は yagiriagribase.github.io）
 
 ## 差し替えが必要な箇所（`★` マークのコメント）
 
