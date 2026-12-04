@@ -176,20 +176,7 @@
   @media (max-width:820px){.always{grid-template-columns:1fr}}
 
   /* キャンプ */
-  .camp{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:36px;align-items:center;max-width:900px;margin:0 auto}
-  .camp-video{border-radius:var(--radius);overflow:hidden;aspect-ratio:9/16;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  .camp-video video{width:100%;height:100%;object-fit:cover;display:block}
-  .camp-txt p{color:#dfe7da}
-  .camp-txt p+p{margin-top:12px}
-  .camp-list{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-  .camp-list li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-size:.88rem}
-  .camp-next{font-size:.92rem;margin-bottom:14px}
-  .camp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:40px}
-  @media (max-width:820px){.camp{grid-template-columns:1fr;gap:24px}.camp-video{max-width:300px;margin:0 auto;width:100%}.camp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   /* ギャラリー */
-  .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-  .gallery .ph:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
-  @media (max-width:820px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery .ph:first-child{aspect-ratio:4/3;grid-row:auto}}
 
   /* 体験の一日 */
   .two{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
@@ -297,8 +284,7 @@
         <li><a href="#first">はじめての方へ</a></li>
         <li><a href="#story">私たちの想い</a></li>
         <li><a href="#seasons">畑の一年</a></li>
-        <li><a href="#camp">畑でキャンプ</a></li>
-                <li><a href="#news">お知らせ</a></li>
+        <li><a href="#news">お知らせ</a></li>
         <li><a href="#events">イベント</a></li>
         <li><a href="#support">応援する</a></li>
         <li><a href="#contact">お問い合わせ</a></li>
@@ -443,53 +429,10 @@
   </div>
 </section>
 
-<!-- ================= 畑でキャンプ ================= -->
-<section id="camp" style="background:#1f2a24;color:#eef2ea">
-  <div class="wrap">
-    <div class="sec-head"><div class="en" style="color:var(--sun)">FARM CAMP</div><h2 style="color:#fff">畑で、家族の防災キャンプ</h2><p style="color:#c9d6c4">2026年11月、唐澤農園の畑で、仲間の家族と一緒にはじめての防災キャンプを試してみました。</p></div>
-    <div class="camp">
-      <figure class="camp-video"><video src="images/camp.mp4" poster="images/camp-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="畑での防災キャンプの様子"></video></figure>
-      <div class="camp-txt">
-        <p>テントを立てて、薪を割って、竹とうろうを作る。火をおこして、畑の矢切ねぎを焼く。夜は焚き火を囲んで、朝はテントの下でみんなで朝ごはん。</p>
-        <p>電気やガスがなくても、自分たちで火をおこし、ごはんを作り、眠る場所を整える。遊びながら身につく「生きる力」は、いざという時の備えにもなります。</p>
-        <ul class="camp-list">
-          <li>⛺ テント設営</li><li>🪓 薪割り</li><li>🎋 竹とうろうづくり</li><li>🥖 棒パン</li><li>🔥 火おこし・焚き火料理</li><li>🥬 矢切ねぎの炭火焼き</li><li>🌙 夜の焚き火とテント泊</li>
-        </ul>
-        <p class="camp-next">次回はもっと多くの家族と開催したいと考えています。<br>開催が決まったらLINEでお知らせします。</p>
-        <a class="btn btn-line" href="https://line.me/R/ti/p/@195vovou" target="_blank" rel="noopener">LINEで友だち追加</a>
-      </div>
-    </div>
-    <div class="camp-grid">
-      <figure class="ph"><img loading="lazy" src="images/camp1.jpg" alt="みんなでテントを立てる"><figcaption>みんなでテント設営</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/camp2.jpg" alt="薪割りを教わる子ども"><figcaption>はじめての薪割り</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/camp3.jpg" alt="竹とうろうを作る"><figcaption>竹とうろうづくり</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/camp4.jpg" alt="焚き火で料理する子ども"><figcaption>焚き火で料理</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/camp5.jpg" alt="矢切ねぎを炭火で焼く"><figcaption>矢切ねぎを焼く</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/camp6.jpg" alt="夜の焚き火を囲む"><figcaption>夜は焚き火を囲んで</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/camp7.jpg" alt="テントの中"><figcaption>今夜の寝床</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/camp8.jpg" alt="テントの下で朝ごはん"><figcaption>みんなで朝ごはん</figcaption></figure>
-    </div>
-  </div>
-</section>
 
-<!-- ================= ギャラリー ================= -->
-<section id="gallery">
-  <div class="wrap">
-    <div class="sec-head"><div class="en">GALLERY</div><h2>畑のある風景</h2></div>
-    <div class="gallery">
-      <figure class="ph"><img loading="lazy" src="images/g3.jpg" alt="みんなで芋掘り"><figcaption>みんなで芋掘り</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/g5.jpg" alt="田んぼのかかしと子ども"><figcaption>かかしと一緒に</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/g6.jpg" alt="畑で遊ぶ子どもたち"><figcaption>子どもたち</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/g7.jpg" alt="収穫した完熟トマト"><figcaption>完熟トマト</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/h1.jpg" alt="持ちきれないほどのじゃがいも"><figcaption>持ちきれないほど</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/h5.jpg" alt="プレーパークで遊ぶ子ども"><figcaption>思いきり遊ぶ</figcaption></figure>
-      <figure class="ph"><img loading="lazy" src="images/hero.jpg" alt="ねぎ畑で農家さんの話を聞く"><figcaption>農家さんの話</figcaption></figure>
-    </div>
-  </div>
-</section>
 
 <!-- ================= 参加するには ================= -->
-<section id="day" class="alt">
+<section id="day">
   <div class="wrap">
     <div class="sec-head"><div class="en">JOIN US</div><h2>体験の日の流れ</h2><p>はじめての方も、小さなお子さん連れも大歓迎です。</p></div>
     <div class="two">
@@ -530,7 +473,7 @@
 
 <!-- ================= お知らせ ================= -->
 <!-- ★ 新しいお知らせは一番上に追加。古いものは5件くらいを目安に消す -->
-<section id="news" style="padding:56px 0">
+<section id="news" class="alt" style="padding:56px 0">
   <div class="wrap narrow">
     <div class="sec-head" style="margin-bottom:20px"><div class="en">NEWS</div><h2>お知らせ</h2></div>
     <ul class="news">
