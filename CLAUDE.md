@@ -6,6 +6,7 @@
 - 主役は唐澤さん（唐澤農園）・小田倉さん（まつどSDGsノウエン／矢切幼稚園）・矢切幼稚園の園長先生。大河内個人は前に出さない
 - GitHub Pages で公開（ビルド不要。`main` ブランチの root をそのまま配信）
 - SEO目標：「矢切アグリベース」で検索してこのサイトが出ること
+- index.html の `<meta name="google-site-verification" …>` は Google Search Console の所有権確認用。**消さない**
 
 ## 構成（index.html 1ファイル。CSSも同じファイル）
 hero → first（はじめての方へ・行ける場所）→ story（想い・人）→ history（はじまり）→ seasons（畑の一年）→ gallery → day（体験の日の流れ・FAQ）→ news → events → support（関わり方）→ future（やってみたいこと）→ partners（仲間）→ contact
