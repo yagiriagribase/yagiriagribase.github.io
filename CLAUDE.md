@@ -21,7 +21,7 @@ hero → first（はじめての方へ・行ける場所）→ story（想い・
 ## 未確定（★コメントの場所）
 - Facebook URL（`facebook.com/REPLACE`）
 - Googleフォーム2つ（`REPLACE_ORDER_FORM` / `REPLACE_CONTACT_FORM`）
-- 唐澤農園の自販機の場所・時間
+- 唐澤農園の自販機の時間・売っているもの（場所はGoogleマップ「唐澤農園（矢切ネギ販売所）」にリンク済み）
 - （確定）まつどSDGsノウエンのInstagramは @matsudo_sdgs
 
 ## リンク
