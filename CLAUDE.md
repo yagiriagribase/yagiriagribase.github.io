@@ -22,7 +22,7 @@ hero → first（はじめての方へ・行ける場所）→ story（想い・
 - Facebook URL（`facebook.com/REPLACE`）
 - Googleフォーム2つ（`REPLACE_ORDER_FORM` / `REPLACE_CONTACT_FORM`）
 - 唐澤農園の自販機の場所・時間
-- まつどSDGsノウエンのInstagramは `@matsudosdgs` と `@matsudo_sdgs` のどちらか要確認（現在は前者）
+- （確定）まつどSDGsノウエンのInstagramは @matsudo_sdgs
 
 ## リンク
 - LINE公式：https://line.me/R/ti/p/@195vovou
