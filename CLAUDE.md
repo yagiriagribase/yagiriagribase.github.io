@@ -25,11 +25,13 @@
 
 ## 未確定（★コメントの場所）
 - Facebook URL（未定のためリンクを外している。★コメントの位置に戻す）
-- Googleフォーム2つ（未作成。今は問い合わせボタンをすべてLINE公式へ向けている。フォームができたら ★コメントの href を差し替え、FAQの文言も戻す）
 - 唐澤農園の自販機の時間・売っているもの（場所はGoogleマップ「唐澤農園（矢切ネギ販売所）」にリンク済み）
 - （確定）まつどSDGsノウエンのInstagramは @matsudo_sdgs
 
 ## リンク
+- お問い合わせフォーム（お店・企業・団体・取材・定期便の先行登録用）：https://docs.google.com/forms/d/e/1FAIpQLSe3F4j6ebZjQGjA3lvvcDqtlTzSx-YSS5rk-8Sqhhig7IE3Tw/viewform
+  - フォーム・回答シート・Apps Script「矢切アグリベース 問い合わせ対応」は yagiri.agribase@gmail.com の持ち物（shohei.okochi@atomica.jp は編集者）。送信されると yagiri.agribase@gmail.com にメールが届き、LINEグループにも通知
+- 個人で体験に参加したい人はLINE公式、それ以外はフォーム、と窓口を分けている
 - LINE公式：https://line.me/R/ti/p/@195vovou
 - 仲間のInstagram：@yakiri_kindergarten / @asobipark_yakirino / @yakiri_kosodatecafe / @bosai_skill_lab（防災スキルラボ） / @fryoji55（矢切PACE）、松本巨志建築設計事務所 matsumotooshi.com
 
