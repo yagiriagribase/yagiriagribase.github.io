@@ -279,3 +279,10 @@
 .igtxt b{font-size:.98rem}
 .igtxt small{color:#c13584;font-weight:700;font-size:.8rem}
 .igtxt span{font-size:.84rem;color:var(--sub,#666)}
+
+/* ビジョン・ミッション・バリュー */
+.mvv-label{display:block;font-family:"Zen Maru Gothic";font-weight:700;letter-spacing:.15em;font-size:.82rem;color:var(--sprout);margin-bottom:8px}
+.mvv-vision{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:var(--radius);padding:24px 26px;color:#e6efdd}
+.mvv-big{font-family:"Zen Maru Gothic";font-weight:900;font-size:clamp(1.35rem,3.6vw,1.9rem);line-height:1.45;color:#fff;margin-bottom:10px}
+.mvv-block{margin-top:34px}
+.mvv-mid{font-family:"Zen Maru Gothic";font-weight:900;font-size:clamp(1.15rem,3vw,1.5rem);color:#fff;margin-bottom:6px}
