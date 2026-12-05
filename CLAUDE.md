@@ -7,6 +7,7 @@
 - GitHub Pages で公開（ビルド不要。`main` ブランチの root をそのまま配信）
 - SEO目標：「矢切アグリベース」で検索してこのサイトが出ること
 - index.html の `<meta name="google-site-verification" …>` は Google Search Console の所有権確認用。**消さない**
+- 全ページの `<head>` 直後に Google アナリティクス（測定ID G-M7K8WHDRVB、yagiri.agribase@gmail.com 管理）のタグがある。**新しいページを作るときも必ず入れる**
 
 ## 構成（ページごとに分けている。CSSは全ページ共通の `css/site.css`）
 - `index.html`（トップ）：hero → first（はじめての方へ・行ける場所）→ more（「とは」「仲間たち」への入口）→ seasons（畑の一年）→ day（体験の日の流れ・FAQ）→ news → events → support（関わり方）→ contact
