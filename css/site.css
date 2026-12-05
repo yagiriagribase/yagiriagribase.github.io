@@ -265,3 +265,17 @@
 .award a{background:#fff;color:var(--leek-dark);font-weight:700;text-decoration:none;border-radius:99px;padding:10px 20px}
 .page-cta{text-align:center}
 .page-cta .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
+
+/* みんなのInstagram */
+.ig-posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.ig-posts:empty{display:none}
+.ig-posts .instagram-media{margin:0!important;min-width:0!important;width:100%!important}
+.igcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.igcard{display:flex;gap:12px;align-items:center;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink)}
+.igcard:hover{border-color:#c13584}
+.igicon{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}
+.igicon svg{width:22px;height:22px;fill:#fff;fill-rule:evenodd}
+.igtxt{display:flex;flex-direction:column;line-height:1.4;min-width:0}
+.igtxt b{font-size:.98rem}
+.igtxt small{color:#c13584;font-weight:700;font-size:.8rem}
+.igtxt span{font-size:.84rem;color:var(--sub,#666)}
