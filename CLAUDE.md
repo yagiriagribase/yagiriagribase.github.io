@@ -8,11 +8,13 @@
 - SEO目標：「矢切アグリベース」で検索してこのサイトが出ること
 - index.html の `<meta name="google-site-verification" …>` は Google Search Console の所有権確認用。**消さない**
 
-## 構成（index.html 1ファイル。CSSも同じファイル）
-hero → first（はじめての方へ・行ける場所）→ story（想い・人）→ history（はじまり）→ seasons（畑の一年）→ gallery → day（体験の日の流れ・FAQ）→ news → events → support（関わり方）→ future（やってみたいこと）→ partners（仲間）→ contact
-- 各セクションの `id` は変えない
-- 別ページ：`camp-report.html`（防災キャンプのレポート）、`bizcon.html`（ビジコン優勝のお知らせ）。お知らせ欄からリンク。新しいページを足したら `sitemap.xml` にも追加
-- 仲間の団体ページ：`partners/<slug>.html`（7団体）。直すときは各HTMLを直接編集する。団体の発信・活動報告資料にある事実だけを書く。個人の事情（不登校の経験など）や連絡先メールは載せない。防災スキルラボは情報が少ないため個別ページなし
+## 構成（ページごとに分けている。CSSは全ページ共通の `css/site.css`）
+- `index.html`（トップ）：hero → first（はじめての方へ・行ける場所）→ more（「とは」「仲間たち」への入口）→ seasons（畑の一年）→ day（体験の日の流れ・FAQ）→ news → events → support（関わり方）→ contact
+- `about.html`（矢切アグリベースとは）：story（想い・人）→ history（はじまり）→ vision（ビジコンで発表した構想。価格・収益などの数字は載せない）→ future（やってみたいこと）
+- `partners.html`（仲間たち一覧）と `partners/<slug>.html`（7団体の紹介）。団体の発信・活動報告資料にある事実だけを書く。個人の事情（不登校の経験など）や連絡先メールは載せない。防災スキルラボは情報が少ないため個別ページなし
+- `camp-report.html`（防災キャンプのレポート）、`bizcon.html`（ビジコン優勝のお知らせ）。お知らせ欄からリンク
+- 各セクションの `id` は変えない。メニュー（header の nav）は全ページで同じ項目にそろえる（下層ページは `./#first` のようにトップへのリンク）
+- 新しいページを足したら `sitemap.xml` にも追加
 
 ## よくある更新
 - **お知らせ**：`<ul class="news">` の一番上に `<li><time>2026.12</time><span>…</span></li>` を追加。5件程度を目安に古いものを消す
