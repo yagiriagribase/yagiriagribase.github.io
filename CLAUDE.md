@@ -17,6 +17,11 @@
 - 各セクションの `id` は変えない。メニュー（header の nav）は全ページで同じ項目にそろえる（下層ページは `./#first` のようにトップへのリンク）
 - 新しいページを足したら `sitemap.xml` にも追加
 
+## ロゴ（暫定版）
+- 案E2「空いている席」（ねぎのテントを人の輪が囲み、点線の席がひとつ空いている）。点は「人」で団体数とは無関係
+- `images/logo.svg`（フルカラー）、`images/favicon.svg`（緑の丸アイコン。ヘッダーにも同じ形をインラインSVGで使用）、`images/logo-512.png`（構造化データ用）、`favicon.ico`・`images/favicon-*.png`・`images/apple-touch-icon.png`
+- 正式版が決まったら、これらとヘッダーのインラインSVG（全ページ）を差し替える
+
 ## よくある更新
 - **お知らせ**：`<ul class="news">` の一番上に `<li><time>2026.12</time><span>…</span></li>` を追加。5件程度を目安に古いものを消す
 - **イベント**：`<section id="events">` 内の `<article class="event">` をコピーして追加。開催日が近い順に並べ、終わったものは消す。タグは `準備中` / `受付中`（`class="tag open"`）
