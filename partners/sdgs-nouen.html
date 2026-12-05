@@ -51,6 +51,25 @@
   .note{font-size:.82rem;color:var(--muted);margin-top:28px}
   footer{text-align:center;font-size:.82rem;color:var(--muted);padding:24px 20px 40px}
   @media (max-width:480px){dl div{grid-template-columns:1fr;gap:2px}}
+
+  .tl{border-left:3px solid var(--sprout);margin-left:6px;padding-left:18px}
+  .tl div{position:relative;padding:8px 0 12px}
+  .tl div::before{content:"";position:absolute;left:-26px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--leek)}
+  .tl b{color:var(--leek);font-size:.9rem;display:block}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .stat strong{display:block;font-family:"Zen Maru Gothic";font-size:1.7rem;color:var(--leek-dark);line-height:1.3}
+  .stat span{font-size:.82rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.92rem}
+  th,td{padding:10px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#eef4e6;color:var(--leek-dark);font-weight:700;border-top:0}
+  td:first-child,th:first-child{white-space:nowrap}
+  .small{font-size:.8rem;color:var(--muted)}
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gallery img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block}
+  .join{background:var(--leek-dark);color:#eef2ea;border-radius:var(--radius);padding:20px 22px}
+  .join b{color:#fff}
+  .join .plink{margin-top:12px}
 </style>
 </head>
 <body>
@@ -62,14 +81,71 @@
   <div class="kicker">矢切アグリベースの仲間たち</div>
   <h1>まつどSDGsノウエン</h1>
   <p class="tag">「食や農業を通して、SDGsを学ぶ」</p>
-  <p>2020年12月に設立された市民団体です。「食や農業を通してSDGsを学ぶ」をコンセプトに、2021年から唐澤農園の協力で「水田復活プロジェクト」を始めました。</p><p>耕作放棄されていた田んぼに親子で入り、田植えから稲刈りまで。いまは田んぼに加えて畑でも、季節ごとの農体験を月1回ほどのペースで続けています。</p>
+  <p>まつどSDGsノウエンは、2020年12月に設立された市民団体です。千葉県松戸市の矢切耕地で、耕作放棄されていた田んぼを親子の手でよみがえらせ、田植えから稲刈り、野菜の収穫まで、季節の農体験を月1回ほどのペースで続けています。</p>
+  <p>矢切アグリベースの中心となっている団体で、体験の企画と当日の運営を担っています。</p>
   <figure><img src="../images/h2.jpg" alt="田植え体験" width="1000" height="750"></figure>
+
+  <h2>大切にしていること</h2>
+  <div class="points">
+    <div class="point"><b>食べものが、どこから来るのかを知る</b>田んぼに入って苗を植え、秋には自分で刈り取る。食べものが育つまでを体で知ることが、SDGsの学びの入り口だと考えています。</div>
+    <div class="point"><b>使われなくなった田畑を、もう一度</b>草に覆われた田んぼや畑を、草刈りから少しずつよみがえらせています。これまでに、あわせて約43アールの田畑を体験の場として活用しています。</div>
+    <div class="point"><b>0歳から76歳まで、みんなで</b>幼稚園・小学校の親子を中心に、祖父母の世代まで。3世代が同じ畑に立つ、多世代の場です。</div>
+    <div class="point"><b>自分たちの会費で続ける</b>参加費と年会費で活動をまかない、無理なく長く続けられる形を大切にしています。</div>
+  </div>
+
+  <h2>あゆみ</h2>
+  <div class="tl">
+    <div><b>2020年12月</b>市民団体として設立</div>
+    <div><b>2021年</b>唐澤農園の協力で「水田復活プロジェクト」がスタート。耕作放棄されていた田んぼに親子で入り、月1回の農体験が始まる</div>
+    <div><b>2024年〜</b>矢切幼稚園の「やきりっこホール」で始まった地域の座談会「矢切の10年後を考える会」に、メンバーも参加。地域の仲間とのつながりが広がる</div>
+    <div><b>2025年度</b>6回の体験イベントに、70家族・延べ232人が参加</div>
+    <div><b>2026年</b>新たに田んぼと畑を再生。地域の仲間と「矢切アグリベース」として、11月には畑での防災キャンプを試験開催</div>
+  </div>
+
+  <h2>数字で見る2025年度</h2>
+  <div class="stats">
+    <div class="stat"><strong>延べ232人</strong><span>6回の体験イベントの参加者</span></div>
+    <div class="stat"><strong>約7割</strong><span>2回以上参加している家族</span></div>
+    <div class="stat"><strong>18家族</strong><span>はじめて参加した家族</span></div>
+    <div class="stat"><strong>0〜76歳</strong><span>参加した人の年齢</span></div>
+  </div>
+
+  <h2>1年の体験（2025年度の例）</h2>
+  <table>
+    <tr><th>時期</th><th>体験</th><th>参加</th></tr>
+    <tr><td>5月</td><td>田植え</td><td>22家族・70人</td></tr>
+    <tr><td>6月</td><td>じゃがいも掘り</td><td>29人</td></tr>
+    <tr><td>8月</td><td>稲刈り・かかし作り</td><td>27人</td></tr>
+    <tr><td>11月</td><td>さつまいも・落花生掘り</td><td>39人</td></tr>
+    <tr><td>11月</td><td>お米を食べる会</td><td>13家族・45人</td></tr>
+    <tr><td>2月</td><td>矢切ねぎの収穫</td><td>22人</td></tr>
+  </table>
+  <p class="small">参加者数は申込フォームの集計です。このほか、矢切ねぎの種まき・植え付けなども行っています。</p>
+  <div class="gallery" style="margin-top:14px">
+    <img src="../images/g1.jpg" alt="稲刈り体験" loading="lazy">
+    <img src="../images/g4.jpg" alt="採れたての落花生" loading="lazy">
+    <img src="../images/g2.jpg" alt="矢切ねぎの炭火焼き" loading="lazy">
+    <img src="../images/h6.jpg" alt="矢切の畑開き" loading="lazy">
+  </div>
+
   <h2>どんな団体？</h2>
-  <dl><div><dt>設立</dt><dd>2020年12月（活動開始は2021年）</dd></div><div><dt>活動場所</dt><dd>矢切耕地（松戸市上矢切の田んぼと畑）</dd></div><div><dt>活動</dt><dd>田植え・稲刈り・じゃがいも掘り・さつまいもと落花生の収穫・かかし作り・矢切ねぎの収穫など</dd></div><div><dt>参加する人</dt><dd>0歳から76歳まで。幼稚園・小学校の親子を中心に、祖父母の世代も</dd></div><div><dt>登録</dt><dd>まつど市民活動サポートセンター登録団体</dd></div></dl>
-  <h2>ここがポイント</h2>
-  <div class="points"><div class="point"><b>2025年度は延べ232人が参加</b>6回のイベントに、70家族・延べ232人。参加した家族の約7割が、2回以上来てくれています。</div><div class="point"><b>参加費は1家族2,000円</b>年会費1,000円とあわせて、会費で自分たちの活動をまかなっています。</div><div class="point"><b>地域のメディアでも</b>松戸経済新聞やYahoo!ニュースで、稲刈りや矢切ねぎ収穫の様子が紹介されました。</div></div>
-  <h2>矢切アグリベースとの関わり</h2>
-  <div class="role">矢切アグリベースの中心となる団体です。体験の企画と当日の運営を担っています。</div>
+  <dl>
+    <div><dt>設立</dt><dd>2020年12月（体験の活動は2021年から）</dd></div>
+    <div><dt>活動場所</dt><dd>矢切耕地（松戸市上矢切の田んぼと畑）。唐澤農園と連携</dd></div>
+    <div><dt>頻度</dt><dd>月1回ほど、1年を通して</dd></div>
+    <div><dt>土づくり</dt><dd>近隣の競馬場の堆肥を使っています</dd></div>
+    <div><dt>登録</dt><dd>まつど市民活動サポートセンター登録団体</dd></div>
+    <div><dt>紹介された媒体</dt><dd>松戸経済新聞（稲刈り体験）、Yahoo!ニュース（矢切ねぎ収穫）など</dd></div>
+    <div><dt>地域とのつながり</dt><dd>やきり子育てカフェつむぎとの「稲わらリース作り」の共催など</dd></div>
+  </dl>
+
+  <h2>参加するには</h2>
+  <div class="join">
+    <p><b>参加費は1家族2,000円</b>（年会費1,000円）。はじめての家族も、小さなお子さん連れも大歓迎です。</p>
+    <p>日程はLINE公式アカウントとInstagramでお知らせしています。申し込みもLINEからどうぞ。当日の流れや持ち物は、<a href="../#day" style="color:#fff">体験の日の流れ</a>をご覧ください。</p>
+    <a class="plink" href="https://line.me/R/ti/p/@195vovou" target="_blank" rel="noopener">LINEで友だち追加</a>
+  </div>
+
   <h2>くわしくはこちら</h2>
   <div class="links"><a class="plink" href="https://www.instagram.com/matsudo_sdgs/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0 8.2A3.2 3.2 0 1112 8.8a3.2 3.2 0 010 6.4zM17.3 5.5a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zM12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.6 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3c1.2-.1 1.6-.1 4.8-.1z"/></svg>@matsudo_sdgs</a></div>
   <h2>ほかの仲間たち</h2>
