@@ -286,3 +286,12 @@
 .mvv-big{font-family:"Zen Maru Gothic";font-weight:900;font-size:clamp(1.35rem,3.6vw,1.9rem);line-height:1.45;color:#fff;margin-bottom:10px}
 .mvv-block{margin-top:34px}
 .mvv-mid{font-family:"Zen Maru Gothic";font-weight:900;font-size:clamp(1.15rem,3vw,1.5rem);color:#fff;margin-bottom:6px}
+
+/* ロゴにこめた想い */
+.logo-story{display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:center}
+.logo-mark{margin:0;text-align:center}
+.logo-mark img{width:100%;max-width:240px;height:auto;background:#fff;border-radius:50%;padding:18px;box-sizing:border-box;border:1px solid var(--line)}
+.logo-mark figcaption{font-family:"Zen Maru Gothic";font-weight:900;color:var(--leek-dark);margin-top:10px;font-size:1.1rem}
+.logo-points{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.logo-note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:22px}
+@media (max-width:720px){.logo-story{grid-template-columns:1fr}.logo-mark img{max-width:180px}}
