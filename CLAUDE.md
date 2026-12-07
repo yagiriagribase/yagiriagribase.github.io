@@ -23,7 +23,7 @@
 - 正式版が決まったら、これらとヘッダーのインラインSVG（全ページ）を差し替える
 
 ## お手伝いマッチング（2026-12-08 公開）
-- `otetsudai/index.html`（お手伝い募集）と `otetsudai/privacy.html`（個人情報の取り扱い）。トップの support「一緒に畑に立つ」とお知らせからリンク。sitemap.xml に入れている
+- `otetsudai/index.html`（お手伝い募集）と `otetsudai/privacy.html`（個人情報の取り扱い）。トップの support「一緒に畑に立つ」とお知らせからリンク。検索には出さない（noindex・sitemap.xml に入れない）
 - `otetsudai-test/` は旧URL。新しい場所へ転送するだけのページ（消さない。古いリンクやLINEの文面に残っているため）
 - 案内するURLは LINEアプリで開ける https://liff.line.me/2013046305-yQyiXdCZ がおすすめ（自動でログイン）
 - 裏側：yagiri.agribase@gmail.com のスプレッドシート「矢切アグリベース お手伝いマッチング」に紐づく Apps Script「お手伝いマッチング」（ウェブアプリ）。コードの控えは `otetsudai-draft` ブランチの `tools/otetsudai/Code.gs`
