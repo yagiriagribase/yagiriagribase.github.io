@@ -212,13 +212,56 @@ async function loadMe(){
   try{ ME = await api('me'); }
   catch(e){ toast(e.message); ME = null; if(testMode){ storeToken(null); idToken = null; } }
 }
+let busy = false, lastBtn = null;
+document.addEventListener('click', e => { lastBtn = e.target.closest('.btn'); }, true);
 async function act(action, data, okMsg){
+  if(busy) return;                       // 二度押し防止
+  busy = true;
+  const btns = [...document.querySelectorAll('.btn, .att button')];
+  btns.forEach(b => { b.dataset.wasDisabled = b.disabled ? '1' : ''; b.disabled = true; });
+  const clicked = lastBtn && document.body.contains(lastBtn) ? lastBtn : null;
+  const label = clicked ? clicked.textContent : '';
+  if(clicked) clicked.textContent = '送信中…';
   try{
     const j = await api(action, data);
     if(okMsg) toast(typeof okMsg === 'function' ? okMsg(j) : okMsg);
     closeSheet(); await Promise.all([loadSlots(), loadMe()]); render();
     return j;
   }catch(e){ toast(e.message); }
+  finally{
+    busy = false;
+    if(clicked && document.body.contains(clicked)) clicked.textContent = label;
+    btns.forEach(b => { if(document.body.contains(b)) b.disabled = !!b.dataset.wasDisabled; });
+  }
+}
+
+/* ===== カレンダーに追加 ===== */
+function calTimes(s){ const d = s.date.replace(/-/g, ''); return [d + 'T' + s.start.replace(':', '') + '00', d + 'T' + s.end.replace(':', '') + '00']; }
+function calDetails(s){ return `${s.who}のお手伝い（矢切アグリベース）\n集合：${s.place}\n持ち物：${s.items || '特になし'}\n${location.origin + location.pathname}`; }
+function googleCalUrl(s){
+  const [a, b] = calTimes(s);
+  const q = new URLSearchParams({action: 'TEMPLATE', text: `お手伝い：${s.title}`, dates: `${a}/${b}`, ctz: 'Asia/Tokyo', location: s.place, details: calDetails(s)});
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+function icsUrl(s){
+  const [a, b] = calTimes(s), esc2 = t => String(t).replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//yagiriagribase//otetsudai//JA','BEGIN:VEVENT',
+    `UID:otetsudai-${s.id}-${a}@yagiriagribase.github.io`, `DTSTART;TZID=Asia/Tokyo:${a}`, `DTEND;TZID=Asia/Tokyo:${b}`,
+    `SUMMARY:${esc2('お手伝い：' + s.title)}`, `LOCATION:${esc2(s.place)}`, `DESCRIPTION:${esc2(calDetails(s))}`,
+    'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:お手伝いの1時間前です','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  return URL.createObjectURL(new Blob([ics], {type: 'text/calendar'}));
+}
+function calButtons(s, small){
+  const c = small ? ' sm' : '';
+  return `<a class="btn sub${c}" href="${googleCalUrl(s)}" target="_blank" rel="noopener" style="text-decoration:none">Googleカレンダーに追加</a><a class="btn sub${c}" href="${icsUrl(s)}" download="otetsudai-${s.date}.ics" style="text-decoration:none">iPhoneなどのカレンダーに追加</a>`;
+}
+function doneSheet(s){
+  openSheet(`<h2>ありがとうございます！</h2>
+    <p>${dLabel(s.date)} ${esc(s.start)}〜${esc(s.end)}<br><b>${esc(s.title)}</b></p>
+    <p class="small">前日にLINEでもお知らせします。忘れないように、カレンダーにも入れておくと安心です。</p>
+    <div class="btns" style="flex-direction:column;align-items:stretch">${calButtons(s)}</div>
+    <div class="btns"><button class="btn" id="dn-x">閉じる</button></div>`);
+  $('#dn-x').onclick = closeSheet;
 }
 
 /* ===== 手伝う人 ===== */
@@ -265,7 +308,7 @@ function renderHelper(){
         if(x.status === '中止') b = '<span class="tag stop">中止</span>';
         else if(x.date === todayJST()) b = x.attended === '来た' ? '<span class="tag">受付済み</span>' : '<span class="small">当日は受付のQRを読んでください</span>';
         else b = `<button class="btn sub sm" data-act="cancel" data-id="${x.entryId}">取り消す</button>`;
-        return `<li><span>${dLabel(x.date)} ${esc(x.start)}〜<br><b>${esc(x.title)}</b></span>${b}</li>`;
+        return `<li style="flex-wrap:wrap"><span>${dLabel(x.date)} ${esc(x.start)}〜<br><b>${esc(x.title)}</b></span>${b}${x.status === '中止' ? '' : `<div class="btns" style="width:100%;margin-top:4px">${calButtons(x, true)}</div>`}</li>`;
       }).join('')}</ul>` : '<p class="small" style="margin-top:8px">まだ予定はありません。上の募集から選んでみてください。</p>'}
       <div class="btns"><button class="btn sub sm" data-act="logout">ログアウト</button></div></div>`;
   }
@@ -297,7 +340,10 @@ function applySheet(id){
     <label for="ap-msg">ひとこと（任意）</label><input id="ap-msg" maxlength="100" placeholder="例：10時ごろ到着になります">
     <div class="btns"><button class="btn" id="ap-go">手伝える！</button><button class="btn sub" id="ap-x">やめる</button></div>`);
   $('#ap-x').onclick = closeSheet;
-  $('#ap-go').onclick = () => act('apply', {slotId: id, kids: s.kids ? Number($('#ap-kids').value) : 0, msg: $('#ap-msg').value.trim()}, 'ありがとうございます！前日にLINEでお知らせします');
+  $('#ap-go').onclick = async () => {
+    const r = await act('apply', {slotId: id, kids: s.kids ? Number($('#ap-kids').value) : 0, msg: $('#ap-msg').value.trim()});
+    if(r) doneSheet(s);
+  };
 }
 
 /* ===== 団体 ===== */
