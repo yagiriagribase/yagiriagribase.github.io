@@ -386,3 +386,12 @@ function seedTest() {
 function testLine() {
   notifyAdmin_('【テスト】お手伝いマッチングからLINEが届くかの確認です');
 }
+
+/* 本番前の片付け：全シートのデータ行を消して見出しだけにする（実行は手動で1回） */
+function clearAllData() {
+  Object.keys(SHEETS).forEach(k => {
+    const sh = sheet_(k), last = sh.getLastRow();
+    if (last > 1) sh.deleteRows(2, last - 1);
+  });
+  addLog_('設定', '事務局', 'テストのデータを消して、本番用にしました');
+}
