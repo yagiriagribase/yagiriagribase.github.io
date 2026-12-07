@@ -377,3 +377,8 @@ function seedTest() {
       '受付コード': Math.floor(100000 + Math.random() * 900000), '作成日時': new Date()}));
   addLog_('設定', '事務局', 'テスト用の団体と募集を入れました');
 }
+
+/* LINEの送信テスト（事務局あてに1通） */
+function testLine() {
+  notifyAdmin_('【テスト】お手伝いマッチングからLINEが届くかの確認です');
+}
