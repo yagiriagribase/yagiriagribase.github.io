@@ -4,25 +4,27 @@
  * - お知らせは LINE公式アカウント（Messaging API）から1人ずつに送る
  * - ログインは LINE（LIFF の IDトークンを LINE で検証）
  *
- * スクリプトプロパティ（[プロジェクトの設定]→[スクリプト プロパティ]に本人が入力）
- *   LINE_CHANNEL_ACCESS_TOKEN … Messaging API のチャネルアクセストークン（長期）
+ * スクリプトプロパティ（[プロジェクトの設定]→[スクリプト プロパティ]）
+ *   LINE_CHANNEL_ACCESS_TOKEN … Messaging API のチャネルアクセストークン（長期）※本人が入力
  *   LINE_LOGIN_CHANNEL_ID     … LINEログインチャネルのチャネルID（IDトークン検証用）
- *   ADMIN_LINE_IDS            … 事務局に通知するLINEユーザーID（カンマ区切り。空でも動く）
- *   SITE_URL                  … お手伝いページのURL（例 https://yagiriagribase.github.io/help.html）
- * どれも未設定なら「テストモード」：LINEには送らず「記録」シートに書くだけ。
+ *   ADMIN_LINE_IDS            … 事務局に通知するLINEユーザーID（カンマ区切り）
+ *   SITE_URL                  … お手伝いページのURL
+ *   LINE_MONTHLY_LIMIT        … 月に送れるLINEの数（省略時200。無料プランの上限）
  */
 
 const SHEETS = {
-  slots:   {name: '募集',       head: ['ID','団体','日付','開始','終了','作業内容','向いている人','集合場所','持ち物','定員','子ども連れOK','ひとこと','状態','受付コード','お知らせ済み','作成日時']},
-  helpers: {name: '手伝う人',   head: ['ID','LINEユーザーID','お名前','できること','子ども連れ','登録日','これまでの回数','来なかった回数','メモ（事務局）']},
-  entries: {name: '応募',       head: ['ID','募集ID','手伝う人ID','子どもの人数','ひとこと','状態','出欠','応募日時']},
-  orgs:    {name: '団体',       head: ['団体名','担当者名','担当者LINEユーザーID','状態','申請メモ','登録日']},
-  log:     {name: '記録',       head: ['日時','種類','宛先','内容']}
+  slots:   {name: '募集',     head: ['ID','団体','日付','開始','終了','作業内容','向いている人','集合場所','持ち物','定員','子ども連れOK','ひとこと','状態','受付コード','お知らせ済み','作成日時','締め切り','雨天時','当日の連絡先','地図URL','お礼']},
+  helpers: {name: '手伝う人', head: ['ID','LINEユーザーID','お名前','できること','子ども連れ','登録日','これまでの回数','来なかった回数','メモ（事務局）','写真掲載']},
+  entries: {name: '応募',     head: ['ID','募集ID','手伝う人ID','子どもの人数','ひとこと','状態','出欠','応募日時','感想']},
+  orgs:    {name: '団体',     head: ['団体名','担当者名','担当者LINEユーザーID','状態','申請メモ','登録日']},
+  log:     {name: '記録',     head: ['日時','種類','宛先','内容']}
 };
 const SKILLS = ['畑の作業','収穫・仕分け','イベントの受付','子どもの見守り','力仕事','写真・発信'];
+const DEADLINES = {'d1-18': '前日18時まで', 'd1-12': '前日12時まで', 'd2-18': '2日前18時まで', 'd0': '開始時刻まで'};
+const RAIN = ['雨天決行', '小雨決行・大雨は中止', '雨天中止（前日20時までにLINEで連絡）'];
 const TZ = 'Asia/Tokyo';
 
-/* ========== 初期設定（最初に1回だけ実行） ========== */
+/* ========== 初期設定（最初に1回・列を増やしたときにも実行） ========== */
 function setup() {
   const ss = SpreadsheetApp.getActive();
   Object.values(SHEETS).forEach(def => {
@@ -35,44 +37,36 @@ function setup() {
   if (first && ss.getSheets().length > 1) ss.deleteSheet(first);
 
   const v = (list) => SpreadsheetApp.newDataValidation().requireValueInList(list, true).build();
-  const slots = ss.getSheetByName(SHEETS.slots.name);
-  slots.getRange('M2:M').setDataValidation(v(['募集中','中止','終了']));
-  slots.getRange('K2:K').setDataValidation(v(['はい','いいえ']));
-  slots.getRange('G2:G').setDataValidation(v(SKILLS));
-  ss.getSheetByName(SHEETS.entries.name).getRange('F2:F').setDataValidation(v(['応募','取り消し']));
-  ss.getSheetByName(SHEETS.entries.name).getRange('G2:G').setDataValidation(v(['','来た','来なかった']));
-  ss.getSheetByName(SHEETS.orgs.name).getRange('D2:D').setDataValidation(v(['承認','差し戻し']));
+  const col = (key, name) => ss.getSheetByName(SHEETS[key].name).getRange(2, SHEETS[key].head.indexOf(name) + 1, 999, 1);
+  col('slots', '状態').setDataValidation(v(['募集中','中止','終了']));
+  col('slots', '子ども連れOK').setDataValidation(v(['はい','いいえ']));
+  col('slots', '向いている人').setDataValidation(v(SKILLS));
+  col('slots', '締め切り').setDataValidation(v(Object.keys(DEADLINES)));
+  col('entries', '状態').setDataValidation(v(['応募','取り消し']));
+  col('entries', '出欠').setDataValidation(v(['','来た','来なかった']));
+  col('orgs', '状態').setDataValidation(v(['承認','差し戻し']));
 
-  // 毎日17時台に自動処理
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'nightly').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => ['nightly','monthlyReport','weeklyBackup'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('nightly').timeBased().everyDays(1).atHour(17).inTimezone(TZ).create();
-
-  addLog_('設定', '事務局', '初期設定が終わりました');
+  ScriptApp.newTrigger('monthlyReport').timeBased().onMonthDay(1).atHour(9).inTimezone(TZ).create();
+  ScriptApp.newTrigger('weeklyBackup').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(3).inTimezone(TZ).create();
+  clearCache_();
+  addLog_('設定', '事務局', '初期設定をしました');
 }
 
-/* ========== 共通 ========== */
+/* ========== 共通（読み込みは1回の処理につき1シート1回だけ） ========== */
+const MEMO = {};
 function sheet_(key) { return SpreadsheetApp.getActive().getSheetByName(SHEETS[key].name); }
 function rows_(key) {
-  const sh = sheet_(key), head = SHEETS[key].head;
-  const last = sh.getLastRow();
-  if (last < 2) return [];
-  return sh.getRange(2, 1, last - 1, head.length).getValues().map((r, i) => {
-    const o = {_row: i + 2};
-    head.forEach((h, j) => o[h] = r[j]);
-    return o;
-  });
+  if (MEMO[key]) return MEMO[key];
+  const sh = sheet_(key), head = SHEETS[key].head, last = sh.getLastRow();
+  const vals = last < 2 ? [] : sh.getRange(2, 1, last - 1, head.length).getValues();
+  return MEMO[key] = vals.map((r, i) => { const o = {_row: i + 2}; head.forEach((h, j) => o[h] = r[j]); return o; });
 }
-function append_(key, obj) {
-  const head = SHEETS[key].head;
-  sheet_(key).appendRow(head.map(h => obj[h] === undefined ? '' : obj[h]));
-}
-function set_(key, row, col, value) {
-  sheet_(key).getRange(row, SHEETS[key].head.indexOf(col) + 1).setValue(value);
-}
-function newId_(key) {
-  const ids = rows_(key).map(r => Number(r['ID']) || 0);
-  return (ids.length ? Math.max.apply(null, ids) : 0) + 1;
-}
+function touch_(key) { delete MEMO[key]; if (key === 'slots' || key === 'entries' || key === 'orgs') clearCache_(); }
+function append_(key, obj) { const head = SHEETS[key].head; sheet_(key).appendRow(head.map(h => obj[h] === undefined ? '' : obj[h])); touch_(key); }
+function set_(key, row, col, value) { sheet_(key).getRange(row, SHEETS[key].head.indexOf(col) + 1).setValue(value); touch_(key); }
+function newId_(key) { const ids = rows_(key).map(r => Number(r['ID']) || 0); return (ids.length ? Math.max.apply(null, ids) : 0) + 1; }
 function ymd_(d) { return Utilities.formatDate(d instanceof Date ? d : new Date(d), TZ, 'yyyy-MM-dd'); }
 function hm_(d) { return d instanceof Date ? Utilities.formatDate(d, TZ, 'HH:mm') : String(d); }
 function today_() { return ymd_(new Date()); }
@@ -84,37 +78,60 @@ function label_(ymd) {
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function addLog_(type, to, text) { append_('log', {'日時': new Date(), '種類': type, '宛先': to, '内容': text}); }
+function clearCache_() { CacheService.getScriptCache().remove('slots'); }
 
-/* ========== LINE ========== */
-function push_(lineUserId, toName, text) {
+// 締め切り（Date）
+function deadline_(s) {
+  const d = ymd_(s['日付']), code = s['締め切り'] || 'd1-18';
+  if (code === 'd0') return new Date(d + 'T' + hm_(s['開始']) + ':00+09:00');
+  const m = /^d(\d)-(\d+)$/.exec(code) || [0, 1, 18];
+  return new Date(addDays_(d, -Number(m[1])) + 'T' + ('0' + m[2]).slice(-2) + ':00:00+09:00');
+}
+function mapUrl_(s) { return s['地図URL'] || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('松戸市矢切 ' + s['集合場所'])); }
+
+/* ========== LINE（月の上限を数える） ========== */
+// important=true：中止・前日リマインド・一斉連絡など、上限近くでも送るもの
+function push_(lineUserId, toName, text, important) {
   const token = prop_('LINE_CHANNEL_ACCESS_TOKEN');
-  addLog_(token ? 'LINE' : 'LINE（テスト・未送信）', toName, text);
-  if (!token || !lineUserId) return;
-  UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
+  if (!token || !lineUserId || /^test-/.test(lineUserId)) { addLog_('LINE（未送信）', toName, text); return; }
+  const props = PropertiesService.getScriptProperties();
+  const key = 'sent-' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+  const limit = Number(prop_('LINE_MONTHLY_LIMIT')) || 200, sent = Number(props.getProperty(key)) || 0;
+  const soft = Math.floor(limit * 0.9);
+  if (sent >= limit || (!important && sent >= soft)) { addLog_('LINE（上限のため送らず）', toName, text); return; }
+  const res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: {Authorization: 'Bearer ' + token},
     payload: JSON.stringify({to: lineUserId, messages: [{type: 'text', text: text}]})
   });
+  const ok = res.getResponseCode() === 200;
+  if (ok) props.setProperty(key, String(sent + 1));
+  addLog_(ok ? 'LINE' : 'LINE（失敗 ' + res.getResponseCode() + '）', toName, text);
+  if (ok && sent + 1 === soft) notifyAdmin_(`【お知らせ】今月のLINEが${soft}通になりました。ここからは中止・前日リマインド・一斉連絡だけを送ります（上限${limit}通）。`, true);
 }
-function notifyAdmin_(text) {
+function notifyAdmin_(text, important) {
   const ids = prop_('ADMIN_LINE_IDS').split(',').map(s => s.trim()).filter(String);
   if (!ids.length) { addLog_('事務局あて', '事務局', text); return; }
-  ids.forEach(id => push_(id, '事務局', text));
+  ids.forEach(id => push_(id, '事務局', text, important));
 }
 function verifyLine_(idToken) {
   const channelId = prop_('LINE_LOGIN_CHANNEL_ID');
-  // テストモード：LINEログイン未設定のあいだだけ「test:名前」でログインできる
   if (!channelId) {
     const m = /^test:(.{1,20})$/.exec(String(idToken || ''));
     if (!m) throw new Error('テストモードです。テスト用の名前でログインしてください');
     return {userId: 'test-' + m[1], name: m[1]};
   }
-  const res = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify', {
-    method: 'post', muteHttpExceptions: true, payload: {id_token: idToken, client_id: channelId}
-  });
-  if (res.getResponseCode() !== 200) throw new Error('LINEログインを確認できませんでした');
-  const p = JSON.parse(res.getContentText());
-  return {userId: p.sub, name: p.name || ''};
+  // 同じトークンは有効期限まで検証結果を使い回す（毎回LINEに問い合わせない）
+  const cache = CacheService.getScriptCache();
+  const ck = 'v-' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(idToken))).slice(0, 40);
+  const hit = cache.get(ck);
+  if (hit) return JSON.parse(hit);
+  const res = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify', {method: 'post', muteHttpExceptions: true, payload: {id_token: idToken, client_id: channelId}});
+  if (res.getResponseCode() !== 200) throw new Error('LINEログインの有効期限が切れました。ページを開き直してください');
+  const p = JSON.parse(res.getContentText()), me = {userId: p.sub, name: p.name || ''};
+  const ttl = Math.max(60, Math.min(21600, Number(p.exp || 0) - Math.floor(Date.now() / 1000)));
+  cache.put(ck, JSON.stringify(me), ttl);
+  return me;
 }
 
 /* ========== 見た目用の変換 ========== */
@@ -124,82 +141,97 @@ function slotView_(s, entries) {
     id: s['ID'], who: s['団体'], date: ymd_(s['日付']), start: hm_(s['開始']), end: hm_(s['終了']),
     title: s['作業内容'], skill: s['向いている人'], place: s['集合場所'], items: s['持ち物'],
     cap: Number(s['定員']) || 1, kids: s['子ども連れOK'] === 'はい', note: s['ひとこと'],
-    status: s['状態'], count: ok.length
+    status: s['状態'], count: ok.length, deadline: deadline_(s).toISOString(),
+    deadlineCode: s['締め切り'] || 'd1-18', deadlineLabel: DEADLINES[s['締め切り'] || 'd1-18'],
+    rain: s['雨天時'], contact: s['当日の連絡先'], map: mapUrl_(s), mapRaw: s['地図URL'], thanks: s['お礼']
   };
 }
 function contactOf_(orgName) { return rows_('orgs').find(o => o['団体名'] === orgName && o['状態'] === '承認'); }
+function publicSlots_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('slots');
+  if (hit) return JSON.parse(hit);
+  const entries = rows_('entries'), t = today_();
+  const list = rows_('slots').filter(s => s['状態'] !== '終了' && ymd_(s['日付']) >= t)
+    .map(s => { const v = slotView_(s, entries); delete v.contact; return v; })
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  cache.put('slots', JSON.stringify(list), 120);
+  return list;
+}
 
 /* ========== 公開API ========== */
-// GET ?action=slots …… 募集一覧（名前などの個人情報は返さない）
 function doGet(e) {
   const action = (e.parameter || {}).action || 'slots';
-  if (action === 'slots') {
-    const entries = rows_('entries'), t = today_();
-    const list = rows_('slots').filter(s => s['状態'] !== '終了' && ymd_(s['日付']) >= t)
-      .map(s => slotView_(s, entries)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-    return json_({ok: true, slots: list, skills: SKILLS});
-  }
+  if (action === 'slots') return json_({ok: true, slots: publicSlots_(), skills: SKILLS});
   return json_({ok: false, error: 'unknown action'});
 }
 
-// POST（本文はJSON文字列）…… {action, idToken, ...}
+// POST（本文はJSON文字列）{action, idToken, ...} → 結果と一緒に最新の状態（state）を返す
+const READ_ONLY = ['me', 'orgSlots', 'state'];
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  let lock = null;
   try {
     const req = JSON.parse(e.postData.contents || '{}');
     const me = verifyLine_(req.idToken);
     const fn = API[req.action];
     if (!fn) return json_({ok: false, error: 'unknown action'});
-    return json_(Object.assign({ok: true}, fn(me, req)));
+    if (READ_ONLY.indexOf(req.action) < 0) { lock = LockService.getScriptLock(); lock.waitLock(20000); }
+    const result = fn(me, req) || {};
+    if (lock) { lock.releaseLock(); lock = null; }
+    return json_(Object.assign({ok: true}, result, {state: state_(me, req.withOrg)}));
   } catch (err) {
     return json_({ok: false, error: String(err.message || err)});
   } finally {
-    lock.releaseLock();
+    if (lock) lock.releaseLock();
   }
+}
+function state_(me, withOrg) {
+  const st = {slots: publicSlots_(), me: API.me(me)};
+  if (withOrg && st.me.org) st.org = API.orgSlots(me);
+  return st;
 }
 
 const API = {
-  // 自分の情報と予定
+  state() { return {}; },
+
   me(me) {
     const h = rows_('helpers').find(r => r['LINEユーザーID'] === me.userId);
     const org = rows_('orgs').find(o => o['担当者LINEユーザーID'] === me.userId && o['状態'] === '承認');
     if (!h) return {registered: false, lineName: me.name, org: org ? org['団体名'] : null};
-    const slots = rows_('slots'), entries = rows_('entries');
+    const slots = rows_('slots'), entries = rows_('entries'), t = today_();
     const mine = entries.filter(e => e['手伝う人ID'] == h['ID'] && e['状態'] === '応募').map(e => {
       const s = slots.find(x => x['ID'] == e['募集ID']);
-      return s ? Object.assign(slotView_(s, entries), {entryId: e['ID'], attended: e['出欠']}) : null;
-    }).filter(Boolean).filter(x => x.date >= today_());
-    return {registered: true, name: h['お名前'], visits: Number(h['これまでの回数']) || 0, mine, org: org ? org['団体名'] : null};
+      return s ? Object.assign(slotView_(s, entries), {entryId: e['ID'], attended: e['出欠'], feedback: e['感想']}) : null;
+    }).filter(Boolean);
+    return {registered: true, name: h['お名前'], visits: Number(h['これまでの回数']) || 0,
+      mine: mine.filter(x => x.date >= t), past: mine.filter(x => x.date < t && x.attended === '来た' && !x.feedback).slice(-3),
+      org: org ? org['団体名'] : null};
   },
 
-  // 手伝う人の登録
   register(me, req) {
     if (!req.agree) throw new Error('個人情報の取り扱いへの同意が必要です');
     if (rows_('helpers').find(r => r['LINEユーザーID'] === me.userId)) return {done: 'already'};
     const name = String(req.name || me.name).slice(0, 30);
     append_('helpers', {'ID': newId_('helpers'), 'LINEユーザーID': me.userId, 'お名前': name,
       'できること': (req.skills || []).filter(k => SKILLS.indexOf(k) >= 0).join('、'),
-      '子ども連れ': req.kids ? 'あり' : '', '登録日': new Date(), 'これまでの回数': 0, '来なかった回数': 0});
+      '子ども連れ': req.kids ? 'あり' : '', '登録日': new Date(), 'これまでの回数': 0, '来なかった回数': 0,
+      '写真掲載': req.photo ? 'OK' : 'NG'});
     push_(me.userId, name, '登録ありがとうございます！合いそうな募集が出たら、このLINEでお知らせします。');
     return {done: 'registered'};
   },
 
-  // 応募
   apply(me, req) {
-    const h = helperOf_(me);
-    const entries = rows_('entries');
+    const h = helperOf_(me), entries = rows_('entries');
     const s = rows_('slots').find(x => x['ID'] == req.slotId);
-    if (!s || s['状態'] !== '募集中' || ymd_(s['日付']) < today_()) throw new Error('この募集には応募できません');
+    if (!s || s['状態'] !== '募集中') throw new Error('この募集には応募できません');
+    if (new Date() > deadline_(s)) throw new Error('この募集は締め切りました');
     if (entries.find(e => e['募集ID'] == s['ID'] && e['手伝う人ID'] == h['ID'] && e['状態'] === '応募')) return {done: 'already'};
     const n = entries.filter(e => e['募集ID'] == s['ID'] && e['状態'] === '応募').length;
     if (n >= Number(s['定員'])) throw new Error('ちょうど満員になりました');
     const kids = s['子ども連れOK'] === 'はい' ? Math.min(5, Number(req.kids) || 0) : 0;
     append_('entries', {'ID': newId_('entries'), '募集ID': s['ID'], '手伝う人ID': h['ID'], '子どもの人数': kids,
       'ひとこと': String(req.msg || '').slice(0, 100), '状態': '応募', '応募日時': new Date()});
-    const v = slotView_(s, rows_('entries'));
-    push_(me.userId, h['お名前'], `応募を受け付けました。\n${label_(v.date)} ${v.start}〜 ${v.title}\n集合：${v.place}\n前日にもう一度お知らせします。`);
-    const c = contactOf_(v.who);
+    const v = slotView_(s, rows_('entries')), c = contactOf_(v.who);
+    // 応募した本人へはページに表示するだけ（LINEの数を節約）。団体には知らせる
     if (c) {
       push_(c['担当者LINEユーザーID'], c['担当者名'], `【応募】${h['お名前']} さん → ${label_(v.date)} ${v.title}（${v.count}/${v.cap}人${kids ? '・子ども' + kids + '人' : ''}）`);
       if (v.count >= v.cap) push_(c['担当者LINEユーザーID'], c['担当者名'], `【満員】${label_(v.date)} ${v.title} が定員になり、自動で締め切りました`);
@@ -207,19 +239,18 @@ const API = {
     return {done: 'applied'};
   },
 
-  // 応募の取り消し
   cancel(me, req) {
     const h = helperOf_(me);
     const e = rows_('entries').find(x => x['ID'] == req.entryId && x['手伝う人ID'] == h['ID'] && x['状態'] === '応募');
     if (!e) throw new Error('応募が見つかりません');
-    set_('entries', e._row, '状態', '取り消し');
     const s = rows_('slots').find(x => x['ID'] == e['募集ID']);
+    if (new Date() > deadline_(s)) throw new Error('締め切りを過ぎたので、ページからは取り消せません。' + (s['当日の連絡先'] ? `「${s['当日の連絡先']}」へ直接ご連絡ください` : '団体へ直接ご連絡ください'));
+    set_('entries', e._row, '状態', '取り消し');
     const v = slotView_(s, rows_('entries')), c = contactOf_(v.who);
     if (c) push_(c['担当者LINEユーザーID'], c['担当者名'], `【取り消し】${h['お名前']} さんが ${label_(v.date)} ${v.title} を取り消しました（${v.count}/${v.cap}人）`);
     return {done: 'canceled'};
   },
 
-  // 当日の受付（QRコード）
   checkin(me, req) {
     const h = helperOf_(me);
     const s = rows_('slots').find(x => x['ID'] == req.slotId);
@@ -231,7 +262,15 @@ const API = {
     return {done: 'checked-in'};
   },
 
-  // 団体の登録申請
+  feedback(me, req) {
+    const h = helperOf_(me);
+    const e = rows_('entries').find(x => x['ID'] == req.entryId && x['手伝う人ID'] == h['ID']);
+    if (!e) throw new Error('応募が見つかりません');
+    const val = ['よかった', 'ふつう', '大変だった'].indexOf(req.value) >= 0 ? req.value : '';
+    set_('entries', e._row, '感想', val + (req.text ? '：' + String(req.text).slice(0, 200) : ''));
+    return {done: 'saved'};
+  },
+
   orgApply(me, req) {
     const name = String(req.orgName || '').trim().slice(0, 40), person = String(req.person || '').trim().slice(0, 30);
     if (!name || !person) throw new Error('団体名と担当者のお名前を入れてください');
@@ -250,12 +289,13 @@ const API = {
       const v = slotView_(s, entries);
       v.people = entries.filter(e => e['募集ID'] == s['ID'] && e['状態'] === '応募').map(e => {
         const h = helpers.find(x => x['ID'] == e['手伝う人ID']) || {};
-        return {entryId: e['ID'], name: h['お名前'], kids: e['子どもの人数'], msg: e['ひとこと'], attended: e['出欠'], visits: Number(h['これまでの回数']) || 0};
+        return {entryId: e['ID'], name: h['お名前'], kids: e['子どもの人数'], msg: e['ひとこと'], attended: e['出欠'],
+          visits: Number(h['これまでの回数']) || 0, photo: h['写真掲載'] || '', feedback: e['感想']};
       });
       v.checkinCode = s['受付コード'];
       return v;
     }).sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
-    return {org: org['団体名'], slots: list};
+    return {org: org['団体名'], slots: list, deadlines: DEADLINES, rain: RAIN};
   },
 
   postSlot(me, req) {
@@ -263,16 +303,17 @@ const API = {
     const date = String(req.date || ''), title = String(req.title || '').trim(), place = String(req.place || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !title || !place) throw new Error('日にち・作業内容・集合場所を入れてください');
     if (date < today_()) throw new Error('今日より後の日にちを選んでください');
-    // 二度押し対策：同じ団体・日付・開始時刻・作業内容の募集がもうあれば、新しく作らない
     const dup = rows_('slots').find(x => x['団体'] === org['団体名'] && ymd_(x['日付']) === date && hm_(x['開始']) === String(req.start) && x['作業内容'] === title.slice(0, 60) && x['状態'] !== '中止');
     if (dup) return {done: 'already', id: dup['ID']};
-    const id = newId_('slots');
+    const id = newId_('slots'), map = String(req.map || '').trim();
     append_('slots', {'ID': id, '団体': org['団体名'], '日付': date, '開始': "'" + req.start, '終了': "'" + req.end,
       '作業内容': title.slice(0, 60), '向いている人': SKILLS.indexOf(req.skill) >= 0 ? req.skill : '',
       '集合場所': place.slice(0, 80), '持ち物': String(req.items || '').slice(0, 80), '定員': Math.max(1, Math.min(50, Number(req.cap) || 1)),
       '子ども連れOK': req.kids ? 'はい' : 'いいえ', 'ひとこと': String(req.note || '').slice(0, 200), '状態': '募集中',
-      '受付コード': Math.floor(100000 + Math.random() * 900000), '作成日時': new Date()});
-    push_(me.userId, org['担当者名'], `募集「${title}」${label_(date)} を公開しました。応募が来たらお知らせします。`);
+      '受付コード': Math.floor(100000 + Math.random() * 900000), '作成日時': new Date(),
+      '締め切り': DEADLINES[req.deadline] ? req.deadline : 'd1-18', '雨天時': RAIN.indexOf(req.rain) >= 0 ? req.rain : RAIN[0],
+      '当日の連絡先': String(req.contact || '').slice(0, 60), '地図URL': /^https:\/\//.test(map) ? map.slice(0, 300) : '',
+      'お礼': String(req.thanks || '').slice(0, 30)});
     return {done: 'posted', id};
   },
 
@@ -280,14 +321,14 @@ const API = {
     const org = orgOf_(me), s = ownSlot_(org, req.slotId), text = String(req.text || '').trim().slice(0, 500);
     if (!text) throw new Error('連絡の内容を入れてください');
     const people = activePeople_(s);
-    people.forEach(p => push_(p.h['LINEユーザーID'], p.h['お名前'], `【${org['団体名']}より】${label_(ymd_(s['日付']))} ${s['作業内容']}\n${text}`));
+    people.forEach(p => push_(p.h['LINEユーザーID'], p.h['お名前'], `【${org['団体名']}より】${label_(ymd_(s['日付']))} ${s['作業内容']}\n${text}`, true));
     return {done: 'sent', count: people.length};
   },
 
   stopSlot(me, req) {
     const org = orgOf_(me), s = ownSlot_(org, req.slotId);
     set_('slots', s._row, '状態', '中止');
-    activePeople_(s).forEach(p => push_(p.h['LINEユーザーID'], p.h['お名前'], `【中止のお知らせ】${label_(ymd_(s['日付']))} ${s['作業内容']} は中止になりました。またの募集をお待ちしています。`));
+    activePeople_(s).forEach(p => push_(p.h['LINEユーザーID'], p.h['お名前'], `【中止のお知らせ】${label_(ymd_(s['日付']))} ${s['作業内容']} は中止になりました。またの募集をお待ちしています。`, true));
     return {done: 'stopped'};
   },
 
@@ -308,7 +349,7 @@ function helperOf_(me) {
 }
 function orgOf_(me) {
   const o = rows_('orgs').find(r => r['担当者LINEユーザーID'] === me.userId && r['状態'] === '承認');
-  if (!o) throw new Error('団体の担当者として承認されていません');
+  if (!o) throw new Error('団体の担当者として登録されていません');
   return o;
 }
 function ownSlot_(org, slotId) {
@@ -324,32 +365,32 @@ function activePeople_(s) {
 
 /* ========== 毎日夕方の自動処理 ========== */
 function nightly() {
-  const t = today_(), tmr = addDays_(t, 1);
+  const t = today_(), tmr = addDays_(t, 1), site = prop_('SITE_URL');
   const slots = rows_('slots'), helpers = rows_('helpers'), entries = rows_('entries');
   const peopleOf = s => entries.filter(e => e['募集ID'] == s['ID'] && e['状態'] === '応募')
     .map(e => ({e, h: helpers.find(x => x['ID'] == e['手伝う人ID'])})).filter(p => p.h);
 
   slots.filter(s => s['状態'] === '募集中').forEach(s => {
     const d = ymd_(s['日付']), v = slotView_(s, entries), people = peopleOf(s), c = contactOf_(v.who);
-
-    // 今日終わった募集：来た人にお礼、状態を「終了」に
+    // 今日終わった募集：来た人にお礼と感想のお願い、状態を「終了」に
     if (d === t) {
       people.filter(p => p.e['出欠'] === '来た').forEach(p =>
-        push_(p.h['LINEユーザーID'], p.h['お名前'], `今日は「${v.title}」ありがとうございました！次の募集もサイトに出ています。\n${prop_('SITE_URL')}`));
+        push_(p.h['LINEユーザーID'], p.h['お名前'], `今日は「${v.title}」ありがとうございました！\nよければ、ひとことだけ感想を教えてください（10秒で終わります）\n${site}?fb=${p.e['ID']}`));
       set_('slots', s._row, '状態', '終了');
     }
     // 前日リマインド
     if (d === tmr) {
       people.forEach(p => push_(p.h['LINEユーザーID'], p.h['お名前'],
-        `【明日です】${label_(d)} ${v.start}〜 ${v.title}\n集合：${v.place}\n持ち物：${v.items || '特になし'}\n当日は受付のQRコードを読んでください。`));
+        `【明日です】${label_(d)} ${v.start}〜 ${v.title}\n集合：${v.place}\n地図：${v.map}\n持ち物：${v.items || '特になし'}\n雨のとき：${v.rain || '雨天決行'}` +
+        (v.contact ? `\n当日の連絡先：${v.contact}` : '') + '\n当日は受付のQRコードを読んでください。', true));
       if (c && people.length) push_(c['担当者LINEユーザーID'], c['担当者名'],
-        `【明日の参加者】${v.title}：${people.map(p => p.h['お名前']).join('、')}（${people.length}/${v.cap}人）`);
+        `【明日の参加者】${v.title}：${people.map(p => p.h['お名前'] + (p.h['写真掲載'] === 'NG' ? '（写真NG）' : '')).join('、')}（${people.length}/${v.cap}人）`, true);
     }
-    // 3日以内で半分も集まっていない：得意な人へお知らせ（1回だけ）
-    if (d > t && d <= addDays_(t, 3) && !s['お知らせ済み'] && people.length < Math.ceil(v.cap / 2)) {
+    // 締め切り前で半分も集まっていない：得意な人へ1回だけお知らせ
+    if (d > t && d <= addDays_(t, 3) && new Date() < deadline_(s) && !s['お知らせ済み'] && people.length < Math.ceil(v.cap / 2)) {
       const already = people.map(p => p.h['ID']);
       helpers.filter(h => already.indexOf(h['ID']) < 0 && String(h['できること']).indexOf(v.skill) >= 0).forEach(h =>
-        push_(h['LINEユーザーID'], h['お名前'], `【人が足りません】${label_(d)} ${v.start}〜 ${v.title}（あと${v.cap - people.length}人）\n${prop_('SITE_URL')}`));
+        push_(h['LINEユーザーID'], h['お名前'], `【人が足りません】${label_(d)} ${v.start}〜 ${v.title}（あと${v.cap - people.length}人）\n${site}`));
       set_('slots', s._row, 'お知らせ済み', new Date());
       if (people.length === 0) notifyAdmin_(`【まだ0人】${label_(d)} ${v.title}（${v.who}）。得意な人にはお知らせ済みです。`);
     }
@@ -360,41 +401,39 @@ function nightly() {
   rows_('helpers').forEach(h => {
     const mine = fresh.filter(e => e['手伝う人ID'] == h['ID'] && e['状態'] === '応募');
     const came = mine.filter(e => e['出欠'] === '来た').length, no = mine.filter(e => e['出欠'] === '来なかった').length;
-    set_('helpers', h._row, 'これまでの回数', came);
+    if (came !== Number(h['これまでの回数'])) set_('helpers', h._row, 'これまでの回数', came);
     if (no !== Number(h['来なかった回数'])) {
       set_('helpers', h._row, '来なかった回数', no);
       if (no >= 2) notifyAdmin_(`【気になること】${h['お名前']} さんが連絡なしで来なかったことが${no}回あります。一度声をかけてみてください。`);
     }
   });
+  clearCache_();
 }
 
-/* ========== テスト用データ（テストモードのときに1回だけ実行） ========== */
-function seedTest() {
-  if (prop_('LINE_LOGIN_CHANNEL_ID')) throw new Error('本番設定が入っているので実行しません');
-  const t = today_();
-  [['唐澤農園','唐澤（テスト）'],['まつどSDGsノウエン','小田倉（テスト）'],['矢切アグリベース（イベント）','事務局（テスト）']].forEach(o =>
-    append_('orgs', {'団体名': o[0], '担当者名': o[1], '担当者LINEユーザーID': 'test-' + o[1], '状態': '承認', '申請メモ': 'テスト用', '登録日': new Date()}));
-  [[2,'唐澤農園','09:00','11:00','ねぎの収穫と皮むき','収穫・仕分け','唐澤農園の作業小屋前','軍手、長靴',4,'はい','はじめての方も大歓迎（テスト）'],
-   [9,'唐澤農園','13:00','15:00','出荷前の束ね・箱詰め','収穫・仕分け','唐澤農園の作業小屋','軍手、エプロン',3,'いいえ','座ってできる作業です（テスト）'],
-   [13,'矢切アグリベース（イベント）','08:30','12:30','畑イベントの受付と片付け','イベントの受付','まつどSDGsノウエンの畑','動きやすい服',5,'はい','（テスト）']].forEach(r =>
-    append_('slots', {'ID': newId_('slots'), '団体': r[1], '日付': addDays_(t, r[0]), '開始': "'" + r[2], '終了': "'" + r[3], '作業内容': r[4],
-      '向いている人': r[5], '集合場所': r[6], '持ち物': r[7], '定員': r[8], '子ども連れOK': r[9], 'ひとこと': r[10], '状態': '募集中',
-      '受付コード': Math.floor(100000 + Math.random() * 900000), '作成日時': new Date()}));
-  addLog_('設定', '事務局', 'テスト用の団体と募集を入れました');
+/* ========== 月に1回のまとめ（事務局へ） ========== */
+function monthlyReport() {
+  const now = new Date(), first = new Date(now.getFullYear(), now.getMonth() - 1, 1), last = new Date(now.getFullYear(), now.getMonth(), 0);
+  const from = ymd_(first), to = ymd_(last), ym = Utilities.formatDate(first, TZ, 'yyyy年M月');
+  const slots = rows_('slots').filter(s => { const d = ymd_(s['日付']); return d >= from && d <= to; });
+  const ids = slots.map(s => String(s['ID']));
+  const es = rows_('entries').filter(e => ids.indexOf(String(e['募集ID'])) >= 0 && e['状態'] === '応募');
+  const came = es.filter(e => e['出欠'] === '来た'), no = es.filter(e => e['出欠'] === '来なかった');
+  const newHelpers = rows_('helpers').filter(h => { const d = h['登録日'] ? ymd_(h['登録日']) : ''; return d >= from && d <= to; });
+  const good = es.filter(e => String(e['感想']).indexOf('よかった') === 0).length;
+  const sent = PropertiesService.getScriptProperties().getProperty('sent-' + Utilities.formatDate(first, TZ, 'yyyy-MM')) || 0;
+  notifyAdmin_(`【${ym}のまとめ】\n募集 ${slots.filter(s => s['状態'] !== '中止').length}件（中止 ${slots.filter(s => s['状態'] === '中止').length}件）\n応募 ${es.length}人 → 来た ${came.length}人／来なかった ${no.length}人\n新しく登録した人 ${newHelpers.length}人\n感想「よかった」${good}件\n送ったLINE ${sent}通`);
 }
 
-/* LINEの送信テスト（事務局あてに1通） */
-function testLine() {
-  notifyAdmin_('【テスト】お手伝いマッチングからLINEが届くかの確認です');
-}
-
-/* 本番前の片付け：全シートのデータ行を消して見出しだけにする（実行は手動で1回） */
-function clearAllData() {
-  Object.keys(SHEETS).forEach(k => {
-    const sh = sheet_(k), last = sh.getLastRow();
-    if (last > 1) sh.deleteRows(2, last - 1);
-  });
-  addLog_('設定', '事務局', 'テストのデータを消して、本番用にしました');
+/* ========== 週に1回、スプレッドシートの控えをとる（最新8つを残す） ========== */
+function weeklyBackup() {
+  const ss = SpreadsheetApp.getActive(), file = DriveApp.getFileById(ss.getId());
+  const it = DriveApp.getFoldersByName('お手伝いマッチング 控え');
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder('お手伝いマッチング 控え');
+  file.makeCopy(ss.getName() + ' 控え ' + today_(), folder);
+  const files = [];
+  const fi = folder.getFiles();
+  while (fi.hasNext()) files.push(fi.next());
+  files.sort((a, b) => b.getDateCreated() - a.getDateCreated()).slice(8).forEach(f => f.setTrashed(true));
 }
 
 /* ========== 事務局メニュー（スプレッドシートを開くと出る） ========== */
@@ -402,6 +441,8 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('お手伝いマッチング')
     .addItem('選んだ行を差し戻す（団体・募集）', 'menuSendBack')
     .addItem('選んだ行を削除する', 'menuDelete')
+    .addSeparator()
+    .addItem('今月送ったLINEの数を見る', 'menuSentCount')
     .addToUi();
 }
 function selectedRows_() {
@@ -412,7 +453,6 @@ function selectedRows_() {
   const key = Object.keys(SHEETS).find(k => SHEETS[k].name === sh.getName());
   return {sh, key, rows: rows.sort((a, b) => b - a)};
 }
-// 団体：状態を「差し戻し」にする（募集を出せなくなる）／募集：中止にして応募者へ連絡
 function menuSendBack() {
   const ui = SpreadsheetApp.getUi(), sel = selectedRows_();
   if (sel.key !== 'orgs' && sel.key !== 'slots') { ui.alert('「団体」か「募集」のシートで、行を選んでから押してください'); return; }
@@ -423,17 +463,16 @@ function menuSendBack() {
     const o = all.find(x => x._row === r); if (!o) return;
     if (sel.key === 'orgs') {
       set_('orgs', r, '状態', '差し戻し');
-      push_(o['担当者LINEユーザーID'], o['担当者名'], `${o['団体名']}の登録について、事務局から確認したいことがあります。追ってご連絡します。`);
+      push_(o['担当者LINEユーザーID'], o['担当者名'], `${o['団体名']}の登録について、事務局から確認したいことがあります。追ってご連絡します。`, true);
     } else {
       set_('slots', r, '状態', '中止');
-      activePeople_(o).forEach(p => push_(p.h['LINEユーザーID'], p.h['お名前'], `【中止のお知らせ】${label_(ymd_(o['日付']))} ${o['作業内容']} は中止になりました。またの募集をお待ちしています。`));
+      activePeople_(o).forEach(p => push_(p.h['LINEユーザーID'], p.h['お名前'], `【中止のお知らせ】${label_(ymd_(o['日付']))} ${o['作業内容']} は中止になりました。またの募集をお待ちしています。`, true));
       const c = contactOf_(o['団体']);
-      if (c) push_(c['担当者LINEユーザーID'], c['担当者名'], `募集「${o['作業内容']}」${label_(ymd_(o['日付']))} を事務局で取り下げました。詳しくは事務局からご連絡します。`);
+      if (c) push_(c['担当者LINEユーザーID'], c['担当者名'], `募集「${o['作業内容']}」${label_(ymd_(o['日付']))} を事務局で取り下げました。詳しくは事務局からご連絡します。`, true);
     }
   });
   ui.alert('差し戻しました');
 }
-// 選んだ行を削除（募集を消すときは、その募集への応募も消す）
 function menuDelete() {
   const ui = SpreadsheetApp.getUi(), sel = selectedRows_();
   if (!sel.key || sel.key === 'log') { ui.alert('「募集」「手伝う人」「応募」「団体」のシートで、行を選んでから押してください'); return; }
@@ -442,10 +481,24 @@ function menuDelete() {
   const all = rows_(sel.key);
   const ids = sel.rows.map(r => (all.find(x => x._row === r) || {})['ID']).filter(x => x !== undefined && x !== '');
   sel.rows.forEach(r => sel.sh.deleteRow(r));
+  touch_(sel.key);
   if (sel.key === 'slots' || sel.key === 'helpers') {
     const col = sel.key === 'slots' ? '募集ID' : '手伝う人ID';
     rows_('entries').filter(e => ids.some(id => id == e[col])).map(e => e._row).sort((a, b) => b - a).forEach(r => sheet_('entries').deleteRow(r));
+    touch_('entries');
   }
   addLog_('事務局', '事務局', `${SHEETS[sel.key].name}シートから${sel.rows.length}行を削除しました`);
   ui.alert('削除しました');
+}
+function menuSentCount() {
+  const k = 'sent-' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+  const n = PropertiesService.getScriptProperties().getProperty(k) || 0, limit = Number(prop_('LINE_MONTHLY_LIMIT')) || 200;
+  SpreadsheetApp.getUi().alert(`今月送ったLINE：${n}通（上限${limit}通。${Math.floor(limit * 0.9)}通をこえると、中止・前日リマインド・一斉連絡だけ送ります）`);
+}
+
+/* ========== 道具 ========== */
+function testLine() { notifyAdmin_('【テスト】お手伝いマッチングからLINEが届くかの確認です'); }
+function clearAllData() {
+  Object.keys(SHEETS).forEach(k => { const sh = sheet_(k), last = sh.getLastRow(); if (last > 1) sh.deleteRows(2, last - 1); touch_(k); });
+  addLog_('設定', '事務局', 'データを消して、見出しだけにしました');
 }
