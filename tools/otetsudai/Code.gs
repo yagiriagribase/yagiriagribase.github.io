@@ -103,7 +103,12 @@ function notifyAdmin_(text) {
 }
 function verifyLine_(idToken) {
   const channelId = prop_('LINE_LOGIN_CHANNEL_ID');
-  if (!channelId) throw new Error('LINEログインの設定がまだです');
+  // テストモード：LINEログイン未設定のあいだだけ「test:名前」でログインできる
+  if (!channelId) {
+    const m = /^test:(.{1,20})$/.exec(String(idToken || ''));
+    if (!m) throw new Error('テストモードです。テスト用の名前でログインしてください');
+    return {userId: 'test-' + m[1], name: m[1]};
+  }
   const res = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify', {
     method: 'post', muteHttpExceptions: true, payload: {id_token: idToken, client_id: channelId}
   });
@@ -356,4 +361,19 @@ function nightly() {
       if (no >= 2) notifyAdmin_(`【気になること】${h['お名前']} さんが連絡なしで来なかったことが${no}回あります。一度声をかけてみてください。`);
     }
   });
+}
+
+/* ========== テスト用データ（テストモードのときに1回だけ実行） ========== */
+function seedTest() {
+  if (prop_('LINE_LOGIN_CHANNEL_ID')) throw new Error('本番設定が入っているので実行しません');
+  const t = today_();
+  [['唐澤農園','唐澤（テスト）'],['まつどSDGsノウエン','小田倉（テスト）'],['矢切アグリベース（イベント）','事務局（テスト）']].forEach(o =>
+    append_('orgs', {'団体名': o[0], '担当者名': o[1], '担当者LINEユーザーID': 'test-' + o[1], '状態': '承認', '申請メモ': 'テスト用', '登録日': new Date()}));
+  [[2,'唐澤農園','09:00','11:00','ねぎの収穫と皮むき','収穫・仕分け','唐澤農園の作業小屋前','軍手、長靴',4,'はい','はじめての方も大歓迎（テスト）'],
+   [9,'唐澤農園','13:00','15:00','出荷前の束ね・箱詰め','収穫・仕分け','唐澤農園の作業小屋','軍手、エプロン',3,'いいえ','座ってできる作業です（テスト）'],
+   [13,'矢切アグリベース（イベント）','08:30','12:30','畑イベントの受付と片付け','イベントの受付','まつどSDGsノウエンの畑','動きやすい服',5,'はい','（テスト）']].forEach(r =>
+    append_('slots', {'ID': newId_('slots'), '団体': r[1], '日付': addDays_(t, r[0]), '開始': "'" + r[2], '終了': "'" + r[3], '作業内容': r[4],
+      '向いている人': r[5], '集合場所': r[6], '持ち物': r[7], '定員': r[8], '子ども連れOK': r[9], 'ひとこと': r[10], '状態': '募集中',
+      '受付コード': Math.floor(100000 + Math.random() * 900000), '作成日時': new Date()}));
+  addLog_('設定', '事務局', 'テスト用の団体と募集を入れました');
 }
