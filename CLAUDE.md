@@ -22,11 +22,14 @@
 - `images/logo.svg`（フルカラー）、`images/favicon.svg`（緑の丸アイコン。ヘッダーにも同じ形をインラインSVGで使用）、`images/logo-512.png`（構造化データ用）、`favicon.ico`・`images/favicon-*.png`・`images/apple-touch-icon.png`
 - 正式版が決まったら、これらとヘッダーのインラインSVG（全ページ）を差し替える
 
-## お手伝いマッチング（テスト中・非公開）
-- `otetsudai-test/index.html`：テスト版ページ（`privacy.html` は個人情報の取り扱い・案）。noindex・どこからもリンクしない・sitemap.xml にも入れない（正式公開まで）
-- 裏側：yagiri.agribase@gmail.com のスプレッドシート「矢切アグリベース お手伝いマッチング」に紐づく Apps Script「お手伝いマッチング」（ウェブアプリとしてデプロイ済み）。コードの控えは `otetsudai-draft` ブランチの `tools/otetsudai/Code.gs`
-- LINEログイン設定済み（LINEログインチャネル 2013046305・LIFF 2013046305-yQyiXdCZ、お知らせは LINE公式 @194wosjf から）。2026-12-08 にテストデータを消して本番用に空にした
+## お手伝いマッチング（2026-12-08 公開）
+- `otetsudai/index.html`（お手伝い募集）と `otetsudai/privacy.html`（個人情報の取り扱い）。トップの support「一緒に畑に立つ」とお知らせからリンク。sitemap.xml に入れている
+- `otetsudai-test/` は旧URL。新しい場所へ転送するだけのページ（消さない。古いリンクやLINEの文面に残っているため）
+- 案内するURLは LINEアプリで開ける https://liff.line.me/2013046305-yQyiXdCZ がおすすめ（自動でログイン）
+- 裏側：yagiri.agribase@gmail.com のスプレッドシート「矢切アグリベース お手伝いマッチング」に紐づく Apps Script「お手伝いマッチング」（ウェブアプリ）。コードの控えは `otetsudai-draft` ブランチの `tools/otetsudai/Code.gs`
+- LINEログインチャネル 2013046305・LIFF 2013046305-yQyiXdCZ（エンドポイント https://yagiriagribase.github.io/otetsudai/）、お知らせは LINE公式 @194wosjf から
 - 裏側は Apps Script を直したら「デプロイを管理」→ 鉛筆 →「新バージョン」で反映（URLは変わらない）。列を足したら `setup` を実行
+- 使い方のスライド：「お手伝い募集 つかいかた」（Claudeのスライド）
 
 ## よくある更新
 - **お知らせ**：`<ul class="news">` の一番上に `<li><time>2026.12</time><span>…</span></li>` を追加。5件程度を目安に古いものを消す
