@@ -14,6 +14,8 @@
 <meta name="robots" content="noindex,nofollow">
 <title>お手伝い募集（テスト版）｜矢切アグリベース</title>
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -137,14 +139,17 @@ h3{font-size:1.02rem;color:var(--leek-dark)}
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script>
 (function(){
 /* ===== 設定 ===== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbx79-EoyxwgdWJTR8PTI-PhF3H4U39BtjQi0UrPiiDLnihakG-WzwJ0m5_shx3LsBW-/exec';   // Apps Script ウェブアプリのURL（/exec で終わる）
-const LIFF_ID = '2013046305-yQyiXdCZ';   // LINEログイン（LIFF）のID。空のあいだはテストモード
+const API_URL = 'https://script.google.com/macros/s/AKfycbx79-EoyxwgdWJTR8PTI-PhF3H4U39BtjQi0UrPiiDLnihakG-WzwJ0m5_shx3LsBW-/exec';
+const LIFF_ID = '2013046305-yQyiXdCZ';
 const SKILLS = ['畑の作業','収穫・仕分け','イベントの受付','子どもの見守り','力仕事','写真・発信'];
-const TOKEN_KEY = 'yab-otetsudai-test-token';
+const DEADLINES = {'d1-18': '前日18時まで', 'd1-12': '前日12時まで', 'd2-18': '2日前18時まで', 'd0': '開始時刻まで'};
+const RAIN = ['雨天決行', '小雨決行・大雨は中止', '雨天中止（前日20時までにLINEで連絡）'];
+const TOKEN_KEY = 'yab-otetsudai-test-token', CACHE_KEY = 'yab-otetsudai-cache-v2';
+const PAGE_URL = location.origin + location.pathname;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -153,7 +158,8 @@ const toD = d => { const [y,m,dd] = d.split('-').map(Number); return new Date(Da
 const dLabel = d => { const t = toD(d); return `${t.getUTCMonth()+1}月${t.getUTCDate()}日（${WD[t.getUTCDay()]}）`; };
 const dow = d => toD(d).getUTCDay();
 const todayJST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3000); }
+const closed = s => s.deadline && Date.now() > Date.parse(s.deadline);
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
 function openSheet(html){ $('#sheet').innerHTML = html; $('#sheetBg').classList.add('on'); }
 function closeSheet(){ $('#sheetBg').classList.remove('on'); }
 $('#sheetBg').onclick = e => { if(e.target.id === 'sheetBg') closeSheet(); };
@@ -162,12 +168,22 @@ function ask(text, yes, label){
   $('#cf-y').onclick = yes; $('#cf-n').onclick = closeSheet;
 }
 
-/* ===== ログイン ===== */
-let idToken = null, ME = null, SLOTS = [], filter = 'all';
+/* ===== 状態（前回の内容をすぐ表示し、裏で最新に入れ替える） ===== */
+let idToken = null, ME = null, SLOTS = [], ORG = null, filter = 'all', tab = 'helper';
 const testMode = !LIFF_ID;
+function loadCache(){ try{ const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if(c){ SLOTS = c.slots || []; ME = c.me || null; ORG = c.org || null; } }catch(e){} }
+function saveCache(){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify({slots: SLOTS, me: ME, org: ORG})); }catch(e){} }
+function applyState(st){
+  if(!st) return;
+  if(st.slots) SLOTS = st.slots;
+  if(st.me) ME = st.me;
+  if(st.org) ORG = st.org; else if(st.me && !st.me.org) ORG = null;
+  saveCache();
+}
 function storedToken(){ try{ return localStorage.getItem(TOKEN_KEY); }catch(e){ return null; } }
 function storeToken(t){ try{ t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); }catch(e){} }
 
+/* ===== ログイン ===== */
 async function initLogin(){
   if(testMode){ idToken = storedToken(); return; }
   await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js'; s.onload = ok; s.onerror = ng; document.head.appendChild(s); });
@@ -176,56 +192,52 @@ async function initLogin(){
 }
 function login(after){
   if(!testMode){ liff.login({redirectUri: location.href}); return; }
-  openSheet(`<h2>テスト用ログイン</h2>
-    <p class="small">本番ではLINEでログインします。テストでは名前を入れるだけです（同じ名前なら同じ人として扱います）。</p>
-    <p class="small">団体の担当者として試すときは「唐澤（テスト）」「小田倉（テスト）」「事務局（テスト）」のどれかを入れてください。</p>
-    <label for="tl-name">名前</label><input id="tl-name" maxlength="20">
+  openSheet(`<h2>テスト用ログイン</h2><label for="tl-name">名前</label><input id="tl-name" maxlength="20">
     <div class="btns"><button class="btn lineok" id="tl-go">ログイン</button><button class="btn sub" id="tl-x">やめる</button></div>`);
   $('#tl-x').onclick = closeSheet;
   $('#tl-go').onclick = async () => {
     const n = $('#tl-name').value.trim(); if(!n){ toast('名前を入れてください'); return; }
     idToken = 'test:' + n; storeToken(idToken); closeSheet();
-    await loadMe(); render(); if(after) after();
+    await refresh(); if(after) after();
   };
 }
 function logout(){
-  storeToken(null); idToken = null; ME = null;
-  if(!testMode && liff.isLoggedIn()) liff.logout();
+  storeToken(null); idToken = null; ME = null; ORG = null; saveCache();
+  if(!testMode && window.liff && liff.isLoggedIn()) liff.logout();
   render(); toast('ログアウトしました');
 }
 
-/* ===== API ===== */
+/* ===== 通信（1回の呼び出しで、結果と最新の状態がまとめて返る） ===== */
 async function api(action, data){
-  if(!API_URL) throw new Error('裏側のURLがまだ設定されていません');
-  const res = await fetch(API_URL, {method:'POST', body: JSON.stringify(Object.assign({action, idToken}, data || {}))});
+  const res = await fetch(API_URL, {method: 'POST', body: JSON.stringify(Object.assign({action, idToken, withOrg: tab === 'org'}, data || {}))});
   const j = await res.json();
   if(!j.ok) throw new Error(j.error || 'うまくいきませんでした');
+  applyState(j.state);
   return j;
 }
-async function loadSlots(){
-  if(!API_URL){ $('#slotList').innerHTML = '<div class="empty">裏側のURLがまだ設定されていません</div>'; return; }
-  try{ const j = await (await fetch(API_URL + '?action=slots')).json(); SLOTS = j.slots || []; }
-  catch(e){ $('#slotList').innerHTML = '<div class="empty">募集を読み込めませんでした</div>'; return; }
+async function refresh(){
+  try{
+    if(idToken) await api('state');
+    else { const j = await (await fetch(API_URL + '?action=slots')).json(); SLOTS = j.slots || []; ME = null; saveCache(); }
+  }catch(e){
+    if(idToken){ toast(e.message); if(testMode){ storeToken(null); idToken = null; } }
+  }
+  render();
 }
-async function loadMe(){
-  if(!idToken){ ME = null; return; }
-  try{ ME = await api('me'); }
-  catch(e){ toast(e.message); ME = null; if(testMode){ storeToken(null); idToken = null; } }
-}
+
 let busy = false, lastBtn = null;
 document.addEventListener('click', e => { lastBtn = e.target.closest('.btn'); }, true);
 async function act(action, data, okMsg){
-  if(busy) return;                       // 二度押し防止
+  if(busy) return;
   busy = true;
   const btns = [...document.querySelectorAll('.btn, .att button')];
   btns.forEach(b => { b.dataset.wasDisabled = b.disabled ? '1' : ''; b.disabled = true; });
-  const clicked = lastBtn && document.body.contains(lastBtn) ? lastBtn : null;
-  const label = clicked ? clicked.textContent : '';
+  const clicked = lastBtn && document.body.contains(lastBtn) ? lastBtn : null, label = clicked ? clicked.textContent : '';
   if(clicked) clicked.textContent = '送信中…';
   try{
     const j = await api(action, data);
     if(okMsg) toast(typeof okMsg === 'function' ? okMsg(j) : okMsg);
-    closeSheet(); await Promise.all([loadSlots(), loadMe()]); render();
+    closeSheet(); render();
     return j;
   }catch(e){ toast(e.message); }
   finally{
@@ -235,19 +247,18 @@ async function act(action, data, okMsg){
   }
 }
 
-/* ===== カレンダーに追加 ===== */
+/* ===== カレンダー・共有 ===== */
 function calTimes(s){ const d = s.date.replace(/-/g, ''); return [d + 'T' + s.start.replace(':', '') + '00', d + 'T' + s.end.replace(':', '') + '00']; }
-function calDetails(s){ return `${s.who}のお手伝い（矢切アグリベース）\n集合：${s.place}\n持ち物：${s.items || '特になし'}\n${location.origin + location.pathname}`; }
+function calDetails(s){ return `${s.who}のお手伝い（矢切アグリベース）\n集合：${s.place}\n持ち物：${s.items || '特になし'}\n地図：${s.map || ''}\n${PAGE_URL}`; }
 function googleCalUrl(s){
   const [a, b] = calTimes(s);
-  const q = new URLSearchParams({action: 'TEMPLATE', text: `お手伝い：${s.title}`, dates: `${a}/${b}`, ctz: 'Asia/Tokyo', location: s.place, details: calDetails(s)});
-  return 'https://calendar.google.com/calendar/render?' + q.toString();
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action: 'TEMPLATE', text: `お手伝い：${s.title}`, dates: `${a}/${b}`, ctz: 'Asia/Tokyo', location: s.place, details: calDetails(s)}).toString();
 }
 function icsUrl(s){
-  const [a, b] = calTimes(s), esc2 = t => String(t).replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+  const [a, b] = calTimes(s), e2 = t => String(t).replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
   const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//yagiriagribase//otetsudai//JA','BEGIN:VEVENT',
     `UID:otetsudai-${s.id}-${a}@yagiriagribase.github.io`, `DTSTART;TZID=Asia/Tokyo:${a}`, `DTEND;TZID=Asia/Tokyo:${b}`,
-    `SUMMARY:${esc2('お手伝い：' + s.title)}`, `LOCATION:${esc2(s.place)}`, `DESCRIPTION:${esc2(calDetails(s))}`,
+    `SUMMARY:${e2('お手伝い：' + s.title)}`, `LOCATION:${e2(s.place)}`, `DESCRIPTION:${e2(calDetails(s))}`,
     'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:お手伝いの1時間前です','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   return URL.createObjectURL(new Blob([ics], {type: 'text/calendar'}));
 }
@@ -255,45 +266,51 @@ function calButtons(s, small){
   const c = small ? ' sm' : '';
   return `<a class="btn sub${c}" href="${googleCalUrl(s)}" target="_blank" rel="noopener" style="text-decoration:none">Googleカレンダーに追加</a><a class="btn sub${c}" href="${icsUrl(s)}" download="otetsudai-${s.date}.ics" style="text-decoration:none">iPhoneなどのカレンダーに追加</a>`;
 }
+function shareUrl(s){ return 'https://line.me/R/share?text=' + encodeURIComponent(`${dLabel(s.date)} ${s.start}〜 矢切で「${s.title}」のお手伝いを募集しています。一緒にどうですか？\n${PAGE_URL}`); }
 function doneSheet(s){
   openSheet(`<h2>ありがとうございます！</h2>
     <p>${dLabel(s.date)} ${esc(s.start)}〜${esc(s.end)}<br><b>${esc(s.title)}</b></p>
-    <p class="small">前日にLINEでもお知らせします。忘れないように、カレンダーにも入れておくと安心です。</p>
-    <div class="btns" style="flex-direction:column;align-items:stretch">${calButtons(s)}</div>
+    <p class="small">前日の夕方にLINEでお知らせします。忘れないように、カレンダーにも入れておくと安心です。</p>
+    <div class="btns" style="flex-direction:column;align-items:stretch">${calButtons(s)}
+      <a class="btn sub" href="${shareUrl(s)}" target="_blank" rel="noopener" style="text-decoration:none">一緒に行ける人に教える（LINE）</a></div>
     <div class="btns"><button class="btn" id="dn-x">閉じる</button></div>`);
   $('#dn-x').onclick = closeSheet;
 }
 
 /* ===== 手伝う人 ===== */
 function slotCard(s){
-  const left = s.cap - s.count;
+  const left = s.cap - s.count, isClosed = closed(s);
   const mine = ME && ME.mine && ME.mine.find(m => m.id == s.id);
   let tags = `<span class="tag">${esc(s.who)}</span>`;
   if(s.date === todayJST()) tags += '<span class="tag wait">今日</span>';
   if(s.kids) tags += '<span class="tag">子ども連れOK</span>';
+  if(s.thanks) tags += `<span class="tag wait">お礼：${esc(s.thanks)}</span>`;
   if(s.status === '中止') tags += '<span class="tag stop">中止</span>';
   else if(left <= 0) tags += '<span class="tag full">満員</span>';
+  else if(isClosed) tags += '<span class="tag full">締め切り</span>';
   let action;
   if(s.status === '中止') action = '<button class="btn" disabled>中止になりました</button>';
-  else if(mine) action = `<button class="btn sub" data-act="cancel" data-id="${mine.entryId}">応募を取り消す</button>`;
+  else if(mine) action = isClosed ? '<span class="small">応募済みです。取り消すときは団体へ直接ご連絡ください</span>' : `<button class="btn sub" data-act="cancel" data-id="${mine.entryId}">応募を取り消す</button>`;
   else if(left <= 0) action = '<button class="btn" disabled>満員です</button>';
+  else if(isClosed) action = '<button class="btn" disabled>締め切りました</button>';
   else action = `<button class="btn" data-act="apply" data-id="${s.id}">手伝える！</button>`;
   return `<div class="card slot">
     <div class="date">${dLabel(s.date)} ${esc(s.start)}〜${esc(s.end)}</div>
     <h3>${esc(s.title)}</h3><div class="tags">${tags}</div>
-    <div class="meta">集合：<b>${esc(s.place)}</b></div>
+    <div class="meta">集合：<b>${esc(s.place)}</b> <a href="${esc(s.map)}" target="_blank" rel="noopener">地図</a></div>
     <div class="meta">持ち物：<b>${esc(s.items || '特になし')}</b></div>
+    <div class="meta">雨のとき：<b>${esc(s.rain || '雨天決行')}</b>／応募は<b>${esc(s.deadlineLabel || '前日18時まで')}</b></div>
     ${s.note ? `<div class="meta" style="margin-top:4px">${esc(s.note)}</div>` : ''}
     <div class="bar"><i style="width:${Math.min(100, s.count / s.cap * 100)}%"></i></div>
     <div class="row"><span class="small">${s.cap}人中 ${s.count}人が手を挙げています${left > 0 ? `（あと${left}人）` : ''}</span>${mine ? '<span class="tag">応募済み</span>' : ''}</div>
-    <div class="btns">${action}</div></div>`;
+    <div class="btns">${action}<a class="btn sub sm" href="${shareUrl(s)}" target="_blank" rel="noopener" style="text-decoration:none">友だちに教える</a></div></div>`;
 }
 function renderHelper(){
   let list = SLOTS.slice();
   if(filter === 'weekend') list = list.filter(s => [0,6].includes(dow(s.date)));
   if(filter === 'weekday') list = list.filter(s => ![0,6].includes(dow(s.date)));
   if(filter === 'kids') list = list.filter(s => s.kids);
-  if(API_URL) $('#slotList').innerHTML = list.length ? list.map(slotCard).join('') : '<div class="empty">いまは条件に合う募集がありません</div>';
+  $('#slotList').innerHTML = list.length ? list.map(slotCard).join('') : `<div class="empty">${SLOTS.length ? 'いまは条件に合う募集がありません' : 'いまは募集がありません。新しい募集が出たらLINEでお知らせします'}</div>`;
 
   if(!ME){
     $('#myArea').innerHTML = `<div class="card"><p>はじめての方は、LINEで1回だけ登録してください。お知らせはLINEに届きます。</p><div class="btns"><button class="btn lineok" data-act="login">LINEでログイン・登録</button></div></div>`;
@@ -301,32 +318,36 @@ function renderHelper(){
     $('#myArea').innerHTML = `<div class="card"><p>ようこそ！お手伝いの登録がまだです。</p><div class="btns"><button class="btn" data-act="register">登録する（1分）</button><button class="btn sub sm" data-act="logout">ログアウト</button></div></div>`;
   } else {
     const up = (ME.mine || []).slice().sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start));
+    const past = ME.past || [];
     $('#myArea').innerHTML = `<div class="card">
       <div class="row"><b>${esc(ME.name)} さん</b><span class="small">これまで ${ME.visits} 回${ME.visits >= 3 ? '<span class="badge">常連さん</span>' : ''}</span></div>
       ${up.length ? `<ul class="people">${up.map(x => {
         let b;
         if(x.status === '中止') b = '<span class="tag stop">中止</span>';
         else if(x.date === todayJST()) b = x.attended === '来た' ? '<span class="tag">受付済み</span>' : '<span class="small">当日は受付のQRを読んでください</span>';
+        else if(closed(x)) b = `<span class="small">取り消しは${x.contact ? esc(x.contact) + 'へ' : '団体へ直接'}</span>`;
         else b = `<button class="btn sub sm" data-act="cancel" data-id="${x.entryId}">取り消す</button>`;
-        return `<li style="flex-wrap:wrap"><span>${dLabel(x.date)} ${esc(x.start)}〜<br><b>${esc(x.title)}</b></span>${b}${x.status === '中止' ? '' : `<div class="btns" style="width:100%;margin-top:4px">${calButtons(x, true)}</div>`}</li>`;
+        return `<li style="flex-wrap:wrap"><span>${dLabel(x.date)} ${esc(x.start)}〜<br><b>${esc(x.title)}</b>${x.contact ? `<br><span class="small">当日の連絡先：${esc(x.contact)}</span>` : ''}</span>${b}${x.status === '中止' ? '' : `<div class="btns" style="width:100%;margin-top:4px">${calButtons(x, true)}</div>`}</li>`;
       }).join('')}</ul>` : '<p class="small" style="margin-top:8px">まだ予定はありません。上の募集から選んでみてください。</p>'}
+      ${past.length ? `<p class="small" style="margin-top:10px">感想を教えてください</p><ul class="people">${past.map(x => `<li><span>${dLabel(x.date)}<br><b>${esc(x.title)}</b></span><button class="btn sub sm" data-act="fb" data-id="${x.entryId}">感想を送る</button></li>`).join('')}</ul>` : ''}
       <div class="btns"><button class="btn sub sm" data-act="logout">ログアウト</button></div></div>`;
   }
   $('#meLabel').textContent = ME ? (ME.name || ME.lineName || '') + (ME.registered ? ' さん' : '') : '未ログイン';
 }
 function registerSheet(after){
   openSheet(`<h2>お手伝い登録</h2>
-    <p class="small">内容は、お手伝い先の団体と事務局だけが見ます。</p>
+    <p class="small">内容は、お手伝い先の団体と事務局だけが見ます。<a href="privacy.html" target="_blank">個人情報の取り扱い</a></p>
     <label for="rg-name">お名前</label><input id="rg-name" maxlength="30" value="${esc(ME && ME.lineName || '')}">
     <label>できること・やってみたいこと（人が足りないとき、合う募集をお知らせします）</label>
     <div class="checks">${SKILLS.map(k => `<label><input type="checkbox" value="${k}" class="rg-sk"> ${k}</label>`).join('')}</div>
     <div class="checks"><label><input type="checkbox" id="rg-kids"> 子どもと一緒に参加することがある</label></div>
-    <div class="checks" style="margin-top:8px"><label><input type="checkbox" id="rg-agree"> 個人情報の取り扱いに同意します</label></div>
+    <div class="checks"><label><input type="checkbox" id="rg-photo" checked> 活動の写真に写ってもよい（サイトやSNSにのることがあります）</label></div>
+    <div class="checks" style="margin-top:8px"><label><input type="checkbox" id="rg-agree"> <span><a href="privacy.html" target="_blank">個人情報の取り扱い</a>に同意します</span></label></div>
     <div class="btns"><button class="btn" id="rg-go">登録する</button><button class="btn sub" id="rg-x">やめる</button></div>`);
   $('#rg-x').onclick = closeSheet;
   $('#rg-go').onclick = async () => {
     if(!$('#rg-agree').checked){ toast('個人情報の取り扱いへの同意が必要です'); return; }
-    const r = await act('register', {name: $('#rg-name').value.trim(), skills: [...document.querySelectorAll('.rg-sk:checked')].map(x => x.value), kids: $('#rg-kids').checked, agree: true}, '登録が完了しました');
+    const r = await act('register', {name: $('#rg-name').value.trim(), skills: [...document.querySelectorAll('.rg-sk:checked')].map(x => x.value), kids: $('#rg-kids').checked, photo: $('#rg-photo').checked, agree: true}, '登録が完了しました');
     if(r && after) after();
   };
 }
@@ -335,44 +356,69 @@ function applySheet(id){
   if(!ME.registered){ registerSheet(() => applySheet(id)); return; }
   const s = SLOTS.find(x => x.id == id); if(!s) return;
   openSheet(`<h2>この枠に手を挙げる</h2>
-    <div class="card" style="margin-top:0"><div style="font-weight:900;color:var(--soil)">${dLabel(s.date)} ${esc(s.start)}〜${esc(s.end)}</div><b>${esc(s.title)}</b><div class="meta">集合：${esc(s.place)}／持ち物：${esc(s.items || '特になし')}</div></div>
-    ${s.kids ? '<label for="ap-kids">一緒に来る子どもの人数</label><select id="ap-kids"><option>0</option><option>1</option><option>2</option><option>3</option></select><p class="small">お子さんは保護者と一緒の参加です。定員には大人の人数だけ数えます。</p>' : ''}
+    <div class="card" style="margin-top:0"><div style="font-weight:900;color:var(--soil)">${dLabel(s.date)} ${esc(s.start)}〜${esc(s.end)}</div><b>${esc(s.title)}</b><div class="meta">集合：${esc(s.place)}／持ち物：${esc(s.items || '特になし')}</div><div class="meta">雨のとき：${esc(s.rain || '雨天決行')}</div></div>
+    ${s.kids ? '<label for="ap-kids">一緒に来る子どもの人数</label><select id="ap-kids"><option>0</option><option>1</option><option>2</option><option>3</option></select><p class="small">お子さんは、保護者と一緒の場合だけ参加できます。定員には大人の人数だけ数えます。</p>' : ''}
     <label for="ap-msg">ひとこと（任意）</label><input id="ap-msg" maxlength="100" placeholder="例：10時ごろ到着になります">
+    <p class="small">取り消しは${esc(s.deadlineLabel || '前日18時まで')}、このページからできます。</p>
     <div class="btns"><button class="btn" id="ap-go">手伝える！</button><button class="btn sub" id="ap-x">やめる</button></div>`);
   $('#ap-x').onclick = closeSheet;
   $('#ap-go').onclick = async () => {
-    const r = await act('apply', {slotId: id, kids: s.kids ? Number($('#ap-kids').value) : 0, msg: $('#ap-msg').value.trim()});
-    if(r) doneSheet(s);
+    if(busy) return;
+    const kids = s.kids ? Number($('#ap-kids').value) : 0, msg = $('#ap-msg').value.trim();
+    // 先に画面を「応募済み」にする（裏で登録して、失敗したら元に戻す）
+    const backup = {slots: JSON.parse(JSON.stringify(SLOTS)), me: JSON.parse(JSON.stringify(ME))};
+    s.count++; ME.mine = (ME.mine || []).concat([Object.assign({}, s, {entryId: 'tmp'})]);
+    render(); doneSheet(s);
+    busy = true;
+    try{ await api('apply', {slotId: id, kids, msg}); render(); }
+    catch(e){ SLOTS = backup.slots; ME = backup.me; render(); closeSheet(); toast(e.message); }
+    finally{ busy = false; }
   };
+}
+function feedbackSheet(entryId){
+  openSheet(`<h2>今日のお手伝い、どうでしたか？</h2>
+    <div class="btns" style="flex-direction:column;align-items:stretch">
+      <button class="btn" data-fb="よかった">よかった</button><button class="btn sub" data-fb="ふつう">ふつう</button><button class="btn sub" data-fb="大変だった">大変だった</button></div>
+    <label for="fb-text">ひとこと（任意）</label><input id="fb-text" maxlength="200">
+    <div class="btns"><button class="btn sub" id="fb-x">あとで</button></div>`);
+  $('#fb-x').onclick = closeSheet;
+  document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => act('feedback', {entryId, value: b.dataset.fb, text: $('#fb-text').value.trim()}, 'ありがとうございます！'));
 }
 
 /* ===== 団体 ===== */
-let ORG = null;
-async function loadOrg(){ ORG = null; if(ME && ME.org){ try{ ORG = await api('orgSlots'); }catch(e){ toast(e.message); } } }
+function slotForm(p){
+  p = p || {};
+  const opt = (list, cur) => list.map(([v, t]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  return `<div class="card" id="postForm"><h3>${p.copied ? '前の募集をもとに新しい募集' : '新しい募集'}</h3>
+    <label for="rq-date">日にち</label><input type="date" id="rq-date" min="${todayJST()}">
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1"><label for="rq-start">開始</label><input type="time" id="rq-start" value="${esc(p.start || '09:00')}"></div><div style="flex:1"><label for="rq-end">終了</label><input type="time" id="rq-end" value="${esc(p.end || '11:00')}"></div></div>
+    <label for="rq-title">作業内容</label><input id="rq-title" maxlength="60" placeholder="例：ねぎの皮むき・束ね" value="${esc(p.title || '')}">
+    <label for="rq-skill">向いている人</label><select id="rq-skill">${opt(SKILLS.map(k => [k, k]), p.skill)}</select>
+    <label for="rq-place">集合場所</label><input id="rq-place" maxlength="80" value="${esc(p.place || '')}">
+    <label for="rq-map">地図のURL（任意。空なら集合場所の名前で地図を開きます）</label><input id="rq-map" maxlength="300" placeholder="https://maps.app.goo.gl/…" value="${esc(p.mapRaw || '')}">
+    <label for="rq-items">持ち物・服装</label><input id="rq-items" maxlength="80" value="${esc(p.items || '')}">
+    <label for="rq-cap">来てほしい人数</label><input type="number" id="rq-cap" min="1" max="50" value="${esc(p.cap || 3)}">
+    <label for="rq-deadline">応募の締め切り（取り消しもここまで）</label><select id="rq-deadline">${opt(Object.entries(DEADLINES), p.deadlineCode || 'd1-18')}</select>
+    <label for="rq-rain">雨のとき</label><select id="rq-rain">${opt(RAIN.map(r => [r, r]), p.rain || RAIN[0])}</select>
+    <label for="rq-contact">当日の連絡先（前日のLINEで参加者だけに伝えます）</label><input id="rq-contact" maxlength="60" placeholder="例：唐澤 090-xxxx-xxxx" value="${esc(p.contact || '')}">
+    <label for="rq-thanks">お礼（任意）</label><input id="rq-thanks" maxlength="30" placeholder="例：ねぎのおすそわけ" value="${esc(p.thanks || '')}">
+    <div class="checks"><label><input type="checkbox" id="rq-kids"${p.kids ? ' checked' : ''}> 子ども連れOK（保護者と一緒）</label></div>
+    <label for="rq-note">ひとこと</label><textarea id="rq-note" maxlength="200">${esc(p.note || '')}</textarea>
+    <div class="btns"><button class="btn" data-act="post">募集を出す（すぐ公開されます）</button></div></div>`;
+}
+let copyFrom = null;
 function renderOrg(){
   const el = $('#orgArea');
   if(!ME){ el.innerHTML = `<h2>お手伝いを頼む</h2><div class="card"><p>団体の担当者の方は、LINEでログインしてください。</p><div class="btns"><button class="btn lineok" data-act="login">LINEでログイン</button></div></div>`; return; }
   if(!ME.org){ el.innerHTML = `<h2>お手伝いを頼む</h2><div class="card"><p>このLINEは、まだ団体の担当者として登録されていません。</p><p class="small">登録するとすぐに募集を出せます。</p><div class="btns"><button class="btn" data-act="orgApply">団体として登録する</button></div></div>`; return; }
   const list = ORG ? ORG.slots : [];
-  el.innerHTML = `<h2>${esc(ME.org)}の募集</h2>
-    <div class="card"><h3>新しい募集</h3>
-      <label for="rq-date">日にち</label><input type="date" id="rq-date" min="${todayJST()}">
-      <div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1"><label for="rq-start">開始</label><input type="time" id="rq-start" value="09:00"></div><div style="flex:1"><label for="rq-end">終了</label><input type="time" id="rq-end" value="11:00"></div></div>
-      <label for="rq-title">作業内容</label><input id="rq-title" maxlength="60" placeholder="例：ねぎの皮むき・束ね">
-      <label for="rq-skill">向いている人</label><select id="rq-skill">${SKILLS.map(k => `<option>${k}</option>`).join('')}</select>
-      <label for="rq-place">集合場所</label><input id="rq-place" maxlength="80">
-      <label for="rq-items">持ち物・服装</label><input id="rq-items" maxlength="80">
-      <label for="rq-cap">来てほしい人数</label><input type="number" id="rq-cap" min="1" max="50" value="3">
-      <div class="checks"><label><input type="checkbox" id="rq-kids"> 子ども連れOK（保護者と一緒）</label></div>
-      <label for="rq-note">ひとこと</label><textarea id="rq-note" maxlength="200"></textarea>
-      <div class="btns"><button class="btn" data-act="post">募集を出す（すぐ公開されます）</button></div></div>
-    <h2>出した募集</h2>
-    ${list.length ? list.map(s => {
+  el.innerHTML = `<h2>${esc(ME.org)}の募集</h2>${slotForm(copyFrom)}<h2>出した募集</h2>
+    ${!ORG ? '<div class="empty">読み込み中…</div>' : list.length ? list.map(s => {
       const past = s.date < todayJST(), today = s.date === todayJST();
-      const st = s.status === '中止' ? '<span class="tag stop">中止</span>' : (past || s.status === '終了') ? '<span class="tag full">終了</span>' : today ? '<span class="tag wait">今日</span>' : s.count >= s.cap ? '<span class="tag full">満員</span>' : '<span class="tag">募集中</span>';
-      const people = s.people.map(p => `<li><span>${esc(p.name)}${p.kids ? `（子ども${p.kids}人）` : ''}${p.visits >= 3 ? '<span class="badge">常連さん</span>' : ''}${p.msg ? `<br><span class="small">「${esc(p.msg)}」</span>` : ''}</span>${(past || today) && s.status !== '中止' ? `<span class="att"><button data-act="att" data-v="来た" data-id="${p.entryId}" class="${p.attended === '来た' ? 'on' : ''}">来た</button><button data-act="att" data-v="来なかった" data-id="${p.entryId}" class="no ${p.attended === '来なかった' ? 'on' : ''}">来なかった</button></span>` : ''}</li>`).join('');
-      const ctrl = !past && s.status === '募集中' ? `<div class="btns"><button class="btn sub sm" data-act="qr" data-id="${s.id}" data-code="${esc(s.checkinCode)}">受付用QR</button><button class="btn sub sm" data-act="broadcast" data-id="${s.id}">参加者に一斉連絡</button><button class="btn warn sm" data-act="stop" data-id="${s.id}">中止にする</button></div>` : '';
-      return `<div class="card slot"><div class="row"><span class="date">${dLabel(s.date)} ${esc(s.start)}〜${esc(s.end)}</span>${st}</div><h3>${esc(s.title)}</h3><div class="small">${s.cap}人中 ${s.count}人</div>${people ? `<ul class="people">${people}</ul>` : ''}${ctrl}</div>`;
+      const st = s.status === '中止' ? '<span class="tag stop">中止</span>' : (past || s.status === '終了') ? '<span class="tag full">終了</span>' : today ? '<span class="tag wait">今日</span>' : s.count >= s.cap ? '<span class="tag full">満員</span>' : closed(s) ? '<span class="tag full">締め切り</span>' : '<span class="tag">募集中</span>';
+      const people = s.people.map(p => `<li><span>${esc(p.name)}${p.kids ? `（子ども${p.kids}人）` : ''}${p.visits >= 3 ? '<span class="badge">常連さん</span>' : ''}${p.photo === 'NG' ? ' <span class="tag stop">写真NG</span>' : ''}${p.msg ? `<br><span class="small">「${esc(p.msg)}」</span>` : ''}${p.feedback ? `<br><span class="small">感想：${esc(p.feedback)}</span>` : ''}</span>${(past || today) && s.status !== '中止' ? `<span class="att"><button data-act="att" data-v="来た" data-id="${p.entryId}" class="${p.attended === '来た' ? 'on' : ''}">来た</button><button data-act="att" data-v="来なかった" data-id="${p.entryId}" class="no ${p.attended === '来なかった' ? 'on' : ''}">来なかった</button></span>` : ''}</li>`).join('');
+      const ctrl = !past && s.status === '募集中' ? `<button class="btn sub sm" data-act="qr" data-id="${s.id}" data-code="${esc(s.checkinCode)}">受付用QR</button><button class="btn sub sm" data-act="broadcast" data-id="${s.id}">参加者に一斉連絡</button><button class="btn warn sm" data-act="stop" data-id="${s.id}">中止にする</button>` : '';
+      return `<div class="card slot"><div class="row"><span class="date">${dLabel(s.date)} ${esc(s.start)}〜${esc(s.end)}</span>${st}</div><h3>${esc(s.title)}</h3><div class="small">${s.cap}人中 ${s.count}人／締め切り：${esc(s.deadlineLabel)}</div>${people ? `<ul class="people">${people}</ul>` : ''}<div class="btns">${ctrl}<button class="btn sub sm" data-act="copy" data-id="${s.id}">この内容で新しく出す</button></div></div>`;
     }).join('') : '<div class="empty">まだ募集はありません</div>'}`;
 }
 
@@ -384,32 +430,35 @@ document.addEventListener('click', ev => {
   if(a === 'logout') logout();
   if(a === 'register') registerSheet();
   if(a === 'apply') applySheet(id);
+  if(a === 'fb') feedbackSheet(id);
   if(a === 'cancel') ask('この応募を取り消しますか？', () => act('cancel', {entryId: id}, '取り消しました'));
   if(a === 'orgApply'){
     openSheet(`<h2>団体として登録</h2><label for="og-name">団体名</label><input id="og-name" maxlength="40"><label for="og-person">担当者のお名前</label><input id="og-person" maxlength="30"><label for="og-note">どんなお手伝いを頼みたいですか</label><textarea id="og-note" maxlength="300"></textarea><div class="btns"><button class="btn" id="og-go">登録する</button><button class="btn sub" id="og-x">やめる</button></div>`);
     $('#og-x').onclick = closeSheet;
-    $('#og-go').onclick = () => act('orgApply', {orgName: $('#og-name').value, person: $('#og-person').value, note: $('#og-note').value}, '登録しました。募集を出せます').then(r => r && loadOrg().then(renderOrg));
+    $('#og-go').onclick = () => act('orgApply', {orgName: $('#og-name').value, person: $('#og-person').value, note: $('#og-note').value}, '登録しました。募集を出せます');
   }
-  if(a === 'post') act('postSlot', {date: $('#rq-date').value, start: $('#rq-start').value, end: $('#rq-end').value, title: $('#rq-title').value, skill: $('#rq-skill').value, place: $('#rq-place').value, items: $('#rq-items').value, cap: $('#rq-cap').value, kids: $('#rq-kids').checked, note: $('#rq-note').value}, '募集を公開しました').then(r => r && loadOrg().then(renderOrg));
+  if(a === 'copy'){ copyFrom = Object.assign({copied: true}, (ORG.slots || []).find(s => s.id == id)); renderOrg(); $('#postForm').scrollIntoView({behavior: 'smooth'}); toast('日にちを選んで「募集を出す」を押してください'); }
+  if(a === 'post') act('postSlot', {date: $('#rq-date').value, start: $('#rq-start').value, end: $('#rq-end').value, title: $('#rq-title').value, skill: $('#rq-skill').value, place: $('#rq-place').value, map: $('#rq-map').value, items: $('#rq-items').value, cap: $('#rq-cap').value, deadline: $('#rq-deadline').value, rain: $('#rq-rain').value, contact: $('#rq-contact').value, thanks: $('#rq-thanks').value, kids: $('#rq-kids').checked, note: $('#rq-note').value}, j => j.done === 'already' ? '同じ募集がもう出ています' : '募集を公開しました').then(r => { if(r){ copyFrom = null; render(); } });
   if(a === 'broadcast'){
     openSheet(`<h2>参加者に一斉連絡</h2><p class="small">応募している人のLINEに、1人ずつ届きます。</p><textarea id="bc-text" maxlength="500" placeholder="例：駐車場が変わりました"></textarea><div class="btns"><button class="btn" id="bc-go">送る</button><button class="btn sub" id="bc-x">やめる</button></div>`);
     $('#bc-x').onclick = closeSheet;
     $('#bc-go').onclick = () => act('broadcast', {slotId: id, text: $('#bc-text').value}, j => `${j.count}人に送りました`);
   }
-  if(a === 'stop') ask('この募集を中止にしますか？応募した人全員にLINEで連絡します。', () => act('stopSlot', {slotId: id}, '中止を連絡しました').then(() => loadOrg().then(renderOrg)), '中止にする');
-  if(a === 'att') act('attend', {entryId: id, value: b.dataset.v}).then(() => loadOrg().then(renderOrg));
+  if(a === 'stop') ask('この募集を中止にしますか？応募した人全員にLINEで連絡します。', () => act('stopSlot', {slotId: id}, '中止を連絡しました'), '中止にする');
+  if(a === 'att') act('attend', {entryId: id, value: b.dataset.v});
   if(a === 'qr'){
-    const url = location.origin + location.pathname + `?checkin=${id}&c=${b.dataset.code}`;
+    const url = PAGE_URL + `?checkin=${id}&c=${b.dataset.code}`;
     openSheet(`<h2>当日の受付用QR</h2><p class="small">印刷して受付に置いてください。手伝う人がスマホで読むと「来た」が記録されます（当日だけ有効）。</p><div id="qrbox" style="display:flex;justify-content:center;margin:16px 0"></div><p class="small" style="word-break:break-all">${esc(url)}</p><div class="btns"><button class="btn sub" id="qr-x">閉じる</button></div>`);
     $('#qr-x').onclick = closeSheet;
     try{ new QRCode($('#qrbox'), {text: url, width: 220, height: 220}); }catch(e){}
   }
 });
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = async () => {
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['helper','org'].forEach(t => $('#tab-' + t).hidden = t !== b.dataset.tab);
-  if(b.dataset.tab === 'org'){ await loadOrg(); }
+  ['helper','org'].forEach(t => $('#tab-' + t).hidden = t !== tab);
   render(); window.scrollTo(0, 0);
+  if(tab === 'org' && ME && ME.org) refresh();
 });
 document.querySelectorAll('#helperFilter button').forEach(b => b.onclick = () => {
   filter = b.dataset.f;
@@ -419,22 +468,28 @@ document.querySelectorAll('#helperFilter button').forEach(b => b.onclick = () =>
 
 function render(){ renderHelper(); renderOrg(); }
 
-/* ===== 当日の受付（QRから開いたとき） ===== */
-async function handleCheckin(){
-  const q = new URLSearchParams(location.search);
-  if(!q.get('checkin')) return;
-  const go = () => act('checkin', {slotId: q.get('checkin'), code: q.get('c')}, '受付しました。今日はよろしくお願いします！').then(() => history.replaceState(null, '', location.pathname));
-  if(!ME) login(go); else go();
+/* ===== QR・感想のリンクから開いたとき ===== */
+function handleLinks(){
+  const q = new URLSearchParams(location.search), clean = () => history.replaceState(null, '', location.pathname);
+  if(q.get('checkin')){
+    const go = () => act('checkin', {slotId: q.get('checkin'), code: q.get('c')}, '受付しました。今日はよろしくお願いします！').then(clean);
+    if(!idToken) login(go); else go();
+  } else if(q.get('fb')){
+    const go = () => { feedbackSheet(q.get('fb')); clean(); };
+    if(!idToken) login(go); else go();
+  }
 }
 
 (async () => {
   $('#modeBar').textContent = testMode ? 'テスト版です（LINEにはつないでいません。メニューにも検索にも出ていません）' : 'テスト版です（メニューにも検索にも出ていません）';
+  loadCache(); render();                          // 前回の内容をすぐ表示
+  const pub = fetch(API_URL + '?action=slots').then(r => r.json()).then(j => { if(!idToken && j.slots){ SLOTS = j.slots; saveCache(); render(); } }).catch(() => {});
   try{ await initLogin(); }catch(e){ toast('LINEログインを準備できませんでした'); }
-  await Promise.all([loadSlots(), loadMe()]);
-  render();
-  handleCheckin();
+  if(idToken) await refresh(); else { ME = null; await pub; render(); }
+  handleLinks();
 })();
 })();
 </script>
+<footer style="text-align:center;font-size:.8rem;color:var(--muted);padding:10px 0 30px"><a href="privacy.html">個人情報の取り扱い</a></footer>
 </body>
 </html>
