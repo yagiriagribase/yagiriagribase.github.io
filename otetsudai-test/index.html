@@ -352,7 +352,7 @@ async function loadOrg(){ ORG = null; if(ME && ME.org){ try{ ORG = await api('or
 function renderOrg(){
   const el = $('#orgArea');
   if(!ME){ el.innerHTML = `<h2>お手伝いを頼む</h2><div class="card"><p>団体の担当者の方は、LINEでログインしてください。</p><div class="btns"><button class="btn lineok" data-act="login">LINEでログイン</button></div></div>`; return; }
-  if(!ME.org){ el.innerHTML = `<h2>お手伝いを頼む</h2><div class="card"><p>このLINEは、まだ団体の担当者として登録されていません。</p><p class="small">はじめての団体は、事務局がごあいさつしてから使えるようになります。</p><div class="btns"><button class="btn" data-act="orgApply">団体として登録を申請する</button></div></div>`; return; }
+  if(!ME.org){ el.innerHTML = `<h2>お手伝いを頼む</h2><div class="card"><p>このLINEは、まだ団体の担当者として登録されていません。</p><p class="small">登録するとすぐに募集を出せます。</p><div class="btns"><button class="btn" data-act="orgApply">団体として登録する</button></div></div>`; return; }
   const list = ORG ? ORG.slots : [];
   el.innerHTML = `<h2>${esc(ME.org)}の募集</h2>
     <div class="card"><h3>新しい募集</h3>
@@ -386,9 +386,9 @@ document.addEventListener('click', ev => {
   if(a === 'apply') applySheet(id);
   if(a === 'cancel') ask('この応募を取り消しますか？', () => act('cancel', {entryId: id}, '取り消しました'));
   if(a === 'orgApply'){
-    openSheet(`<h2>団体として登録を申請</h2><label for="og-name">団体名</label><input id="og-name" maxlength="40"><label for="og-person">担当者のお名前</label><input id="og-person" maxlength="30"><label for="og-note">どんなお手伝いを頼みたいですか</label><textarea id="og-note" maxlength="300"></textarea><div class="btns"><button class="btn" id="og-go">申請する</button><button class="btn sub" id="og-x">やめる</button></div>`);
+    openSheet(`<h2>団体として登録</h2><label for="og-name">団体名</label><input id="og-name" maxlength="40"><label for="og-person">担当者のお名前</label><input id="og-person" maxlength="30"><label for="og-note">どんなお手伝いを頼みたいですか</label><textarea id="og-note" maxlength="300"></textarea><div class="btns"><button class="btn" id="og-go">登録する</button><button class="btn sub" id="og-x">やめる</button></div>`);
     $('#og-x').onclick = closeSheet;
-    $('#og-go').onclick = () => act('orgApply', {orgName: $('#og-name').value, person: $('#og-person').value, note: $('#og-note').value}, '申請しました。事務局から連絡があります');
+    $('#og-go').onclick = () => act('orgApply', {orgName: $('#og-name').value, person: $('#og-person').value, note: $('#og-note').value}, '登録しました。募集を出せます').then(r => r && loadOrg().then(renderOrg));
   }
   if(a === 'post') act('postSlot', {date: $('#rq-date').value, start: $('#rq-start').value, end: $('#rq-end').value, title: $('#rq-title').value, skill: $('#rq-skill').value, place: $('#rq-place').value, items: $('#rq-items').value, cap: $('#rq-cap').value, kids: $('#rq-kids').checked, note: $('#rq-note').value}, '募集を公開しました').then(r => r && loadOrg().then(renderOrg));
   if(a === 'broadcast'){
