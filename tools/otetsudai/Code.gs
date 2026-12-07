@@ -93,7 +93,7 @@ function mapUrl_(s) { return s['地図URL'] || ('https://www.google.com/maps/sea
 // important=true：中止・前日リマインド・一斉連絡など、上限近くでも送るもの
 function push_(lineUserId, toName, text, important) {
   const token = prop_('LINE_CHANNEL_ACCESS_TOKEN');
-  if (!token || !lineUserId || /^test-/.test(lineUserId)) { addLog_('LINE（未送信）', toName, text); return; }
+  if (!token || !lineUserId) { addLog_('LINE（未送信）', toName, text); return; }
   const props = PropertiesService.getScriptProperties();
   const key = 'sent-' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
   const limit = Number(prop_('LINE_MONTHLY_LIMIT')) || 200, sent = Number(props.getProperty(key)) || 0;
@@ -116,11 +116,7 @@ function notifyAdmin_(text, important) {
 }
 function verifyLine_(idToken) {
   const channelId = prop_('LINE_LOGIN_CHANNEL_ID');
-  if (!channelId) {
-    const m = /^test:(.{1,20})$/.exec(String(idToken || ''));
-    if (!m) throw new Error('テストモードです。テスト用の名前でログインしてください');
-    return {userId: 'test-' + m[1], name: m[1]};
-  }
+  if (!channelId) throw new Error('LINEログインの設定（LINE_LOGIN_CHANNEL_ID）がありません');
   // 同じトークンは有効期限まで検証結果を使い回す（毎回LINEに問い合わせない）
   const cache = CacheService.getScriptCache();
   const ck = 'v-' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(idToken))).slice(0, 40);
@@ -498,7 +494,3 @@ function menuSentCount() {
 
 /* ========== 道具 ========== */
 function testLine() { notifyAdmin_('【テスト】お手伝いマッチングからLINEが届くかの確認です'); }
-function clearAllData() {
-  Object.keys(SHEETS).forEach(k => { const sh = sheet_(k), last = sh.getLastRow(); if (last > 1) sh.deleteRows(2, last - 1); touch_(k); });
-  addLog_('設定', '事務局', 'データを消して、見出しだけにしました');
-}
