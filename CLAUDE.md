@@ -24,8 +24,8 @@
 
 ## お手伝いマッチング（テスト中・非公開）
 - `otetsudai-test/index.html`：テスト版ページ。noindex・どこからもリンクしない・sitemap.xml にも入れない（正式公開まで）
-- 裏側：yagiri.agribase@gmail.com のスプレッドシート「矢切アグリベース お手伝いマッチング（テスト）」に紐づく Apps Script「お手伝いマッチング」（ウェブアプリとしてデプロイ済み）。コードの控えは `otetsudai-draft` ブランチの `tools/otetsudai/Code.gs`
-- LINEログイン未設定のあいだは「テストモード」（名前だけでログイン、LINEには送らず「記録」シートに書く）
+- 裏側：yagiri.agribase@gmail.com のスプレッドシート「矢切アグリベース お手伝いマッチング」に紐づく Apps Script「お手伝いマッチング」（ウェブアプリとしてデプロイ済み）。コードの控えは `otetsudai-draft` ブランチの `tools/otetsudai/Code.gs`
+- LINEログイン設定済み（LINEログインチャネル 2013046305・LIFF 2013046305-yQyiXdCZ、お知らせは LINE公式 @194wosjf から）。2026-12-08 にテストデータを消して本番用に空にした
 
 ## よくある更新
 - **お知らせ**：`<ul class="news">` の一番上に `<li><time>2026.12</time><span>…</span></li>` を追加。5件程度を目安に古いものを消す
