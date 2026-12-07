@@ -41,7 +41,7 @@ function setup() {
   slots.getRange('G2:G').setDataValidation(v(SKILLS));
   ss.getSheetByName(SHEETS.entries.name).getRange('F2:F').setDataValidation(v(['応募','取り消し']));
   ss.getSheetByName(SHEETS.entries.name).getRange('G2:G').setDataValidation(v(['','来た','来なかった']));
-  ss.getSheetByName(SHEETS.orgs.name).getRange('D2:D').setDataValidation(v(['申請中','承認','見送り']));
+  ss.getSheetByName(SHEETS.orgs.name).getRange('D2:D').setDataValidation(v(['承認','差し戻し']));
 
   // 毎日17時台に自動処理
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'nightly').forEach(t => ScriptApp.deleteTrigger(t));
@@ -235,10 +235,11 @@ const API = {
   orgApply(me, req) {
     const name = String(req.orgName || '').trim().slice(0, 40), person = String(req.person || '').trim().slice(0, 30);
     if (!name || !person) throw new Error('団体名と担当者のお名前を入れてください');
-    if (rows_('orgs').find(o => o['担当者LINEユーザーID'] === me.userId && o['団体名'] === name && o['状態'] !== '見送り')) return {done: 'already'};
-    append_('orgs', {'団体名': name, '担当者名': person, '担当者LINEユーザーID': me.userId, '状態': '申請中',
+    if (rows_('orgs').find(o => o['担当者LINEユーザーID'] === me.userId && o['団体名'] === name && o['状態'] === '承認')) return {done: 'already'};
+    append_('orgs', {'団体名': name, '担当者名': person, '担当者LINEユーザーID': me.userId, '状態': '承認',
       '申請メモ': String(req.note || '').slice(0, 300), '登録日': new Date()});
-    notifyAdmin_(`【団体の登録申請】${name}の${person}さんから申請が届きました。スプレッドシートの「団体」で状態を「承認」にしてください。`);
+    push_(me.userId, person, `${name}として登録しました。今日から募集を出せます。`);
+    notifyAdmin_(`【新しい団体】${name}の${person}さんが登録しました（承認は不要です）。\n問題があれば、スプレッドシートの「団体」シートで行を選び、メニュー「お手伝いマッチング」→「差し戻す」を押してください。`);
     return {done: 'applied'};
   },
 
@@ -394,4 +395,57 @@ function clearAllData() {
     if (last > 1) sh.deleteRows(2, last - 1);
   });
   addLog_('設定', '事務局', 'テストのデータを消して、本番用にしました');
+}
+
+/* ========== 事務局メニュー（スプレッドシートを開くと出る） ========== */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('お手伝いマッチング')
+    .addItem('選んだ行を差し戻す（団体・募集）', 'menuSendBack')
+    .addItem('選んだ行を削除する', 'menuDelete')
+    .addToUi();
+}
+function selectedRows_() {
+  const sh = SpreadsheetApp.getActiveSheet(), rows = [];
+  sh.getActiveRangeList().getRanges().forEach(r => {
+    for (let i = r.getRow(); i < r.getRow() + r.getNumRows(); i++) if (i > 1 && rows.indexOf(i) < 0) rows.push(i);
+  });
+  const key = Object.keys(SHEETS).find(k => SHEETS[k].name === sh.getName());
+  return {sh, key, rows: rows.sort((a, b) => b - a)};
+}
+// 団体：状態を「差し戻し」にする（募集を出せなくなる）／募集：中止にして応募者へ連絡
+function menuSendBack() {
+  const ui = SpreadsheetApp.getUi(), sel = selectedRows_();
+  if (sel.key !== 'orgs' && sel.key !== 'slots') { ui.alert('「団体」か「募集」のシートで、行を選んでから押してください'); return; }
+  if (!sel.rows.length) { ui.alert('差し戻す行を選んでください'); return; }
+  if (ui.alert(`${sel.rows.length}行を差し戻しますか？\n相手にLINEでお知らせが届きます。`, ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  const all = rows_(sel.key);
+  sel.rows.forEach(r => {
+    const o = all.find(x => x._row === r); if (!o) return;
+    if (sel.key === 'orgs') {
+      set_('orgs', r, '状態', '差し戻し');
+      push_(o['担当者LINEユーザーID'], o['担当者名'], `${o['団体名']}の登録について、事務局から確認したいことがあります。追ってご連絡します。`);
+    } else {
+      set_('slots', r, '状態', '中止');
+      activePeople_(o).forEach(p => push_(p.h['LINEユーザーID'], p.h['お名前'], `【中止のお知らせ】${label_(ymd_(o['日付']))} ${o['作業内容']} は中止になりました。またの募集をお待ちしています。`));
+      const c = contactOf_(o['団体']);
+      if (c) push_(c['担当者LINEユーザーID'], c['担当者名'], `募集「${o['作業内容']}」${label_(ymd_(o['日付']))} を事務局で取り下げました。詳しくは事務局からご連絡します。`);
+    }
+  });
+  ui.alert('差し戻しました');
+}
+// 選んだ行を削除（募集を消すときは、その募集への応募も消す）
+function menuDelete() {
+  const ui = SpreadsheetApp.getUi(), sel = selectedRows_();
+  if (!sel.key || sel.key === 'log') { ui.alert('「募集」「手伝う人」「応募」「団体」のシートで、行を選んでから押してください'); return; }
+  if (!sel.rows.length) { ui.alert('削除する行を選んでください'); return; }
+  if (ui.alert(`${sel.rows.length}行を削除しますか？\n元に戻せません（相手にはお知らせしません）。`, ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  const all = rows_(sel.key);
+  const ids = sel.rows.map(r => (all.find(x => x._row === r) || {})['ID']).filter(x => x !== undefined && x !== '');
+  sel.rows.forEach(r => sel.sh.deleteRow(r));
+  if (sel.key === 'slots' || sel.key === 'helpers') {
+    const col = sel.key === 'slots' ? '募集ID' : '手伝う人ID';
+    rows_('entries').filter(e => ids.some(id => id == e[col])).map(e => e._row).sort((a, b) => b - a).forEach(r => sheet_('entries').deleteRow(r));
+  }
+  addLog_('事務局', '事務局', `${SHEETS[sel.key].name}シートから${sel.rows.length}行を削除しました`);
+  ui.alert('削除しました');
 }
