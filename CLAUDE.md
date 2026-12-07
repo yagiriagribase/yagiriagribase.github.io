@@ -22,6 +22,11 @@
 - `images/logo.svg`（フルカラー）、`images/favicon.svg`（緑の丸アイコン。ヘッダーにも同じ形をインラインSVGで使用）、`images/logo-512.png`（構造化データ用）、`favicon.ico`・`images/favicon-*.png`・`images/apple-touch-icon.png`
 - 正式版が決まったら、これらとヘッダーのインラインSVG（全ページ）を差し替える
 
+## お手伝いマッチング（テスト中・非公開）
+- `otetsudai-test/index.html`：テスト版ページ。noindex・どこからもリンクしない・sitemap.xml にも入れない（正式公開まで）
+- 裏側：yagiri.agribase@gmail.com のスプレッドシート「矢切アグリベース お手伝いマッチング（テスト）」に紐づく Apps Script「お手伝いマッチング」（ウェブアプリとしてデプロイ済み）。コードの控えは `otetsudai-draft` ブランチの `tools/otetsudai/Code.gs`
+- LINEログイン未設定のあいだは「テストモード」（名前だけでログイン、LINEには送らず「記録」シートに書く）
+
 ## よくある更新
 - **お知らせ**：`<ul class="news">` の一番上に `<li><time>2026.12</time><span>…</span></li>` を追加。5件程度を目安に古いものを消す
 - **イベント**：`<section id="events">` 内の `<article class="event">` をコピーして追加。開催日が近い順に並べ、終わったものは消す。タグは `準備中` / `受付中`（`class="tag open"`）
