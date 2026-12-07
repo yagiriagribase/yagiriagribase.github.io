@@ -159,7 +159,7 @@ const dLabel = d => { const t = toD(d); return `${t.getUTCMonth()+1}月${t.getUT
 const dow = d => toD(d).getUTCDay();
 const todayJST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const closed = s => s.deadline && Date.now() > Date.parse(s.deadline);
-function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 5000); }
 function openSheet(html){ $('#sheet').innerHTML = html; $('#sheetBg').classList.add('on'); }
 function closeSheet(){ $('#sheetBg').classList.remove('on'); }
 $('#sheetBg').onclick = e => { if(e.target.id === 'sheetBg') closeSheet(); };
@@ -188,8 +188,16 @@ async function initLogin(){
   if(testMode){ idToken = storedToken(); return; }
   await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js'; s.onload = ok; s.onerror = ng; document.head.appendChild(s); });
   await liff.init({liffId: LIFF_ID});
-  if(liff.isLoggedIn()) idToken = liff.getIDToken();
+  if(liff.isLoggedIn()){
+    idToken = liff.getIDToken();
+    if(!tokenValid(idToken)){ relogin(); throw new Error('relogin'); }   // 期限切れならLINEに入り直す
+  }
 }
+function tokenValid(t){
+  try{ const p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return p.exp * 1000 > Date.now() + 60000; }
+  catch(e){ return false; }
+}
+function relogin(){ try{ liff.logout(); }catch(e){} liff.login({redirectUri: location.href}); }
 function login(after){
   if(!testMode){ liff.login({redirectUri: location.href}); return; }
   openSheet(`<h2>テスト用ログイン</h2><label for="tl-name">名前</label><input id="tl-name" maxlength="20">
@@ -209,6 +217,7 @@ function logout(){
 
 /* ===== 通信（1回の呼び出しで、結果と最新の状態がまとめて返る） ===== */
 async function api(action, data){
+  if(!testMode && idToken && !tokenValid(idToken)){ relogin(); throw new Error('LINEにログインし直しています…'); }
   const res = await fetch(API_URL, {method: 'POST', body: JSON.stringify(Object.assign({action, idToken, withOrg: tab === 'org'}, data || {}))});
   const j = await res.json();
   if(!j.ok) throw new Error(j.error || 'うまくいきませんでした');
@@ -220,7 +229,7 @@ async function refresh(){
     if(idToken) await api('state');
     else { const j = await (await fetch(API_URL + '?action=slots')).json(); SLOTS = j.slots || []; ME = null; saveCache(); }
   }catch(e){
-    if(idToken){ toast(e.message); if(testMode){ storeToken(null); idToken = null; } }
+    if(idToken){ toast(e.message); ME = null; ORG = null; saveCache(); if(testMode){ storeToken(null); idToken = null; } }
   }
   render();
 }
@@ -484,7 +493,7 @@ function handleLinks(){
   $('#modeBar').textContent = testMode ? 'テスト版です（LINEにはつないでいません。メニューにも検索にも出ていません）' : 'テスト版です（メニューにも検索にも出ていません）';
   loadCache(); render();                          // 前回の内容をすぐ表示
   const pub = fetch(API_URL + '?action=slots').then(r => r.json()).then(j => { if(!idToken && j.slots){ SLOTS = j.slots; saveCache(); render(); } }).catch(() => {});
-  try{ await initLogin(); }catch(e){ toast('LINEログインを準備できませんでした'); }
+  try{ await initLogin(); }catch(e){ if(e.message === 'relogin') return; toast('LINEログインを準備できませんでした'); }
   if(idToken) await refresh(); else { ME = null; await pub; render(); }
   handleLinks();
 })();
