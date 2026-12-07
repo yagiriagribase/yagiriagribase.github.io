@@ -235,6 +235,7 @@ const API = {
   orgApply(me, req) {
     const name = String(req.orgName || '').trim().slice(0, 40), person = String(req.person || '').trim().slice(0, 30);
     if (!name || !person) throw new Error('団体名と担当者のお名前を入れてください');
+    if (rows_('orgs').find(o => o['担当者LINEユーザーID'] === me.userId && o['団体名'] === name && o['状態'] !== '見送り')) return {done: 'already'};
     append_('orgs', {'団体名': name, '担当者名': person, '担当者LINEユーザーID': me.userId, '状態': '申請中',
       '申請メモ': String(req.note || '').slice(0, 300), '登録日': new Date()});
     notifyAdmin_(`【団体の登録申請】${name}の${person}さんから申請が届きました。スプレッドシートの「団体」で状態を「承認」にしてください。`);
@@ -261,6 +262,9 @@ const API = {
     const date = String(req.date || ''), title = String(req.title || '').trim(), place = String(req.place || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !title || !place) throw new Error('日にち・作業内容・集合場所を入れてください');
     if (date < today_()) throw new Error('今日より後の日にちを選んでください');
+    // 二度押し対策：同じ団体・日付・開始時刻・作業内容の募集がもうあれば、新しく作らない
+    const dup = rows_('slots').find(x => x['団体'] === org['団体名'] && ymd_(x['日付']) === date && hm_(x['開始']) === String(req.start) && x['作業内容'] === title.slice(0, 60) && x['状態'] !== '中止');
+    if (dup) return {done: 'already', id: dup['ID']};
     const id = newId_('slots');
     append_('slots', {'ID': id, '団体': org['団体名'], '日付': date, '開始': "'" + req.start, '終了': "'" + req.end,
       '作業内容': title.slice(0, 60), '向いている人': SKILLS.indexOf(req.skill) >= 0 ? req.skill : '',
