@@ -355,12 +355,12 @@ function applySheet(id){
   if(!ME){ login(() => applySheet(id)); return; }
   if(!ME.registered){ registerSheet(() => applySheet(id)); return; }
   const s = SLOTS.find(x => x.id == id); if(!s) return;
-  openSheet(`<h2>この枠に手を挙げる</h2>
+  openSheet(`<h2>応募の確認</h2>
     <div class="card" style="margin-top:0"><div style="font-weight:900;color:var(--soil)">${dLabel(s.date)} ${esc(s.start)}〜${esc(s.end)}</div><b>${esc(s.title)}</b><div class="meta">集合：${esc(s.place)}／持ち物：${esc(s.items || '特になし')}</div><div class="meta">雨のとき：${esc(s.rain || '雨天決行')}</div></div>
     ${s.kids ? '<label for="ap-kids">一緒に来る子どもの人数</label><select id="ap-kids"><option>0</option><option>1</option><option>2</option><option>3</option></select><p class="small">お子さんは、保護者と一緒の場合だけ参加できます。定員には大人の人数だけ数えます。</p>' : ''}
     <label for="ap-msg">ひとこと（任意）</label><input id="ap-msg" maxlength="100" placeholder="例：10時ごろ到着になります">
     <p class="small">取り消しは${esc(s.deadlineLabel || '前日18時まで')}、このページからできます。</p>
-    <div class="btns"><button class="btn" id="ap-go">手伝える！</button><button class="btn sub" id="ap-x">やめる</button></div>`);
+    <div class="btns"><button class="btn" id="ap-go">この内容で応募する</button><button class="btn sub" id="ap-x">やめる</button></div>`);
   $('#ap-x').onclick = closeSheet;
   $('#ap-go').onclick = async () => {
     if(busy) return;
