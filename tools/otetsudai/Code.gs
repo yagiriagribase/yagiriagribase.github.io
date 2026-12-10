@@ -494,3 +494,32 @@ function menuSentCount() {
 
 /* ========== 道具 ========== */
 function testLine() { notifyAdmin_('【テスト】お手伝いマッチングからLINEが届くかの確認です'); }
+
+/* ========== ふるさと便：お問い合わせフォームの予約を唐澤農園へLINEで知らせる ==========
+ * 最初に1回 furusatoSetup を実行（回答シートに送信トリガーを付け、送り先を設定）
+ * 送り先はスクリプトプロパティ FURUSATO_LINE_IDS（LINEユーザーID、カンマ区切り）
+ */
+const INQUIRY_SHEET_ID = '1at55wyh1FTVqWOKX0D_rFkp8kFtIbcz67a6tVYJIXtk'; // 矢切アグリベース お問い合わせ（回答）
+function furusatoSetup() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'onInquiry').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('onInquiry').forSpreadsheet(INQUIRY_SHEET_ID).onFormSubmit().create();
+  if (!prop_('FURUSATO_LINE_IDS')) {
+    const h = rows_('helpers').find(x => x['お名前'] === 'けーすけ'); // 唐澤さん
+    if (h) PropertiesService.getScriptProperties().setProperty('FURUSATO_LINE_IDS', h['LINEユーザーID']);
+  }
+  addLog_('設定', '事務局', 'ふるさと便の予約をLINEで知らせる設定をしました（送り先 ' + (prop_('FURUSATO_LINE_IDS') ? 'あり' : 'なし') + '）');
+}
+function furusatoText_(v) {
+  return `【ふるさと便の予約】\nお名前：${v('お名前')}\nメール：${v('メールアドレス')}\n電話：${v('電話番号') || 'なし'}\n内容：${v('お問い合わせ内容')}\n\nお届け時期・価格が決まったら、この方に連絡してください。`;
+}
+function onInquiry(e) {
+  const v = k => String(((e && e.namedValues && e.namedValues[k]) || [''])[0] || '');
+  if (!/ふるさと便/.test(v('お問い合わせの種類') + v('お問い合わせ内容'))) return;
+  prop_('FURUSATO_LINE_IDS').split(',').map(s => s.trim()).filter(String)
+    .forEach(id => push_(id, '唐澤農園', furusatoText_(v), true));
+}
+/* 届き方の確認（事務局に送る） */
+function testFurusato() {
+  const d = {'お名前': 'テスト', 'メールアドレス': 'test@example.com', 'お問い合わせ内容': '【テスト】ふるさと便の予約が入ると、唐澤さんにこの形で届きます'};
+  notifyAdmin_(furusatoText_(k => d[k] || ''), true);
+}
