@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M7K8WHDRVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-M7K8WHDRVB');
+  // 大事なボタンのクリックを記録（LINE追加・フォーム・お手伝い・産地直送便・Instagram）
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h = a.getAttribute('href') || '', n = '';
+    if (/line\.me\/R\/ti|lin\.ee/.test(h)) n = 'line_add';
+    else if (/docs\.google\.com\/forms/.test(h)) n = (location.pathname.indexOf('furusato') >= 0) ? 'furusato_form' : (location.pathname.indexOf('volunteer') >= 0) ? 'volunteer_form' : 'form_open';
+    else if (/liff\.line\.me|otetsudai\//.test(h)) n = 'otetsudai_open';
+    else if (/furusato\.html/.test(h)) n = 'furusato_open';
+    else if (/volunteer\.html/.test(h)) n = 'volunteer_open';
+    else if (/instagram\.com/.test(h)) n = 'instagram_open';
+    if (n) gtag('event', n, {link_url: a.href, link_text: (a.textContent || '').trim().slice(0, 40)});
+  });
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>特定商取引法に基づく表記｜唐澤農園の矢切ねぎ 産地直送便｜矢切アグリベース</title>
+<meta name="description" content="唐澤農園の矢切ねぎ 産地直送便の、特定商取引法に基づく表記です。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://yagiriagribase.github.io/tokushoho.html">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--leek:#3f7d3a;--leek-dark:#24502a;--sprout:#a8c97f;--soil:#6b4a2f;--cream:#faf6ec;--paper:#fff;--sun:#f2b33d;--ink:#2b2b26;--muted:#6b6a60;--line:#e6dfcc;--radius:18px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans JP",sans-serif;color:var(--ink);background:var(--cream);line-height:1.95;font-size:16px}
+  a{color:var(--leek-dark)}
+  h1,h2,h3,.brand{font-family:"Zen Maru Gothic",sans-serif;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:rgba(250,246,236,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header .in{max-width:760px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--leek-dark);text-decoration:none;font-size:1.05rem}
+  .brand svg{width:28px;height:28px}
+  .back{font-size:.88rem;font-weight:700;text-decoration:none}
+  article{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+  .kicker{font-size:.82rem;font-weight:700;color:var(--soil)}
+  h1{font-size:clamp(1.6rem,5vw,2.2rem);color:var(--leek-dark);margin:4px 0 6px}
+  .date{font-size:.85rem;color:var(--muted);margin-bottom:22px}
+  h2{font-size:1.4rem;color:var(--leek-dark);margin:44px 0 12px;padding-left:12px;border-left:6px solid var(--sprout)}
+  h3{font-size:1.1rem;color:var(--leek-dark);margin:28px 0 6px}
+  p{margin:10px 0}
+  figure{margin:16px 0}
+  figure img{width:100%;height:auto;display:block;border-radius:var(--radius)}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:6px;text-align:center}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair figure{margin:0}
+  .pair img{aspect-ratio:3/4;object-fit:cover}
+  ul{margin:10px 0 10px 1.3em}
+  li{margin:6px 0}
+  blockquote{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:.95rem}
+  .issue{background:#fff7e3;border:1px solid #efd9a0;border-radius:var(--radius);padding:4px 20px 10px;margin-top:44px}
+  .issue h2{margin-top:20px;border-left-color:var(--sun)}
+  .cta{background:var(--leek-dark);color:#eef2ea;border-radius:var(--radius);padding:24px 22px;margin-top:44px}
+  .cta h2{color:#fff;border:none;padding:0;margin:0 0 8px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:99px;font-weight:700;text-decoration:none}
+  .btn-line{background:#06c755;color:#fff}
+  .btn-sub{background:#fff;color:var(--leek-dark)}
+  footer{text-align:center;font-size:.82rem;color:var(--muted);padding:24px 20px 40px}
+  .season{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:12px 0}
+  .season figure{margin:0}.season img{aspect-ratio:4/3;object-fit:cover}
+  .season h3{margin:0 0 4px}.season p{margin:0;font-size:.95rem}
+  .s{display:inline-block;color:#fff;font-size:.78rem;font-weight:700;border-radius:99px;padding:1px 10px;margin-bottom:4px}
+  .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 20px 14px;margin:14px 0}
+  dl{display:grid;grid-template-columns:5.5em 1fr;gap:6px 12px;margin:10px 0}dt{font-weight:700;color:var(--leek-dark)}dd{margin:0}
+  .cta p a{color:inherit}
+  @media(max-width:560px){.season{grid-template-columns:1fr}}
+  .cta ul{margin:8px 0 8px 1.3em}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="./"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#3f7d3a"/><g transform="translate(20 20) scale(.8)"><circle cx="180" cy="100" r="11" fill="#fff"/><circle cx="156.6" cy="156.6" r="11" fill="#fff"/><circle cx="100" cy="180" r="11" fill="#fff"/><circle cx="43.4" cy="156.6" r="11" fill="#fff"/><circle cx="20" cy="100" r="11" fill="#fff"/><circle cx="43.4" cy="43.4" r="11" fill="#fff"/><circle cx="100" cy="20" r="11" fill="#fff"/><circle cx="156.6" cy="43.4" r="9" fill="none" stroke="#f5a05c" stroke-width="5"/><path d="M100 66C95 52 82 44 68 43 79 49 89 57 94 74Z" fill="#a8c97f"/><path d="M100 66C105 52 118 44 132 43 121 49 111 57 106 74Z" fill="#a8c97f"/><path d="M100 64 136 136H64Z" fill="#fff"/><path d="M100 100 116 136H84Z" fill="#e8833a"/></g></svg>矢切アグリベース</a>
+  <a class="back" href="./">← トップへ戻る</a>
+</div></header>
+<article>
+<p style="background:#fff3cd;border:1px solid #e0c36a;border-radius:10px;padding:10px 14px;font-size:.9rem"><b>下書き（公開前）</b>：［　］の部分を唐澤農園に確認して埋めてから公開します。</p>
+  <div class="kicker">唐澤農園の矢切ねぎ 産地直送便</div>
+  <h1>特定商取引法に基づく表記</h1>
+  <p class="date">最終更新：［2027年1月　日］</p>
+  <div class="box"><dl>
+    <dt>販売業者</dt><dd>唐澤農園（［代表者の氏名］）</dd>
+    <dt>運営責任者</dt><dd>［氏名］</dd>
+    <dt>所在地</dt><dd>［千葉県松戸市上矢切　　］<br><span style="font-size:.85rem;color:var(--muted)">※公開しない場合の書き方：「ご請求があれば遅滞なく開示します。<a href="https://docs.google.com/forms/d/e/1FAIpQLSe3F4j6ebZjQGjA3lvvcDqtlTzSx-YSS5rk-8Sqhhig7IE3Tw/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からご連絡ください」</span></dd>
+    <dt>電話番号</dt><dd>［　　　］<br><span style="font-size:.85rem;color:var(--muted)">※所在地と同じく「ご請求があれば遅滞なく開示します」とする場合あり</span></dd>
+    <dt>お問い合わせ</dt><dd><a href="https://docs.google.com/forms/d/e/1FAIpQLSe3F4j6ebZjQGjA3lvvcDqtlTzSx-YSS5rk-8Sqhhig7IE3Tw/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a></dd>
+    <dt>販売価格</dt><dd>矢切ねぎ 1箱（約7kg・30本ほど）4,000円［税込／非課税の確認］</dd>
+    <dt>商品代金以外の必要料金</dt><dd>送料（お届け先の地域と箱数によって変わります。<a href="furusato.html#price">料金表</a>）。銀行振込の場合の振込手数料はお客様のご負担です</dd>
+    <dt>お支払い方法</dt><dd>クレジットカード、コンビニ払い、銀行振込（いずれも決済サービス Stripe を利用）［PayPayを入れるか確認］</dd>
+    <dt>お支払い時期</dt><dd>前払いです。ご予約後にお送りするお支払いページから、［7］日以内にお支払いください。コンビニ払い・銀行振込は、お支払いページに表示される期限までにお支払いください</dd>
+    <dt>お届け時期</dt><dd>お支払いの確認後、2027年1月中旬から予約の順に発送します（畑の状況によって前後します）</dd>
+    <dt>申し込みの期間・数量</dt><dd>先着［50］箱まで。［締切日］まで、または予定数に達した時点で受付を終了します</dd>
+    <dt>キャンセル・返品</dt><dd><a href="furusato.html#cancel">キャンセル・返品について</a>をご覧ください。生鮮品のため、お客様のご都合による返品はお受けしていません</dd>
+    <dt>不良品について</dt><dd>傷みや破損があった場合は、到着日を含めて2日以内に写真を添えてご連絡ください。交換または返金で対応します</dd>
+  </dl></div>
+  <p style="font-size:.9rem;color:var(--muted)">このページは「唐澤農園の矢切ねぎ 産地直送便」についての表記です。サイトの運営は矢切アグリベース（まつどSDGsノウエンと地域の仲間）が行い、販売・発送は唐澤農園が行います。</p>
+
+  <h2>定期便について（準備中）</h2>
+  <p>野菜の定期便を始めるときは、この欄に次のことを追記します。</p>
+  <ul style="margin:8px 0 8px 1.3em">
+    <li>定期便であること（自動で毎月お支払い・お届けが続くこと）</li>
+    <li>1回あたりの価格と内容、お届けの間隔</li>
+    <li>最低何回の契約か（ない場合は「いつでも解約できます」）</li>
+    <li>解約の方法と、次回分に間に合う解約の締切</li>
+  </ul>
+  <p><a href="furusato.html">→ 唐澤農園の矢切ねぎ 産地直送便へ</a>　<a href="privacy.html">→ 個人情報の取り扱い</a></p>
+</article>
+<footer>© 矢切アグリベース（まつどSDGsノウエン）</footer>
+</body>
+</html>
