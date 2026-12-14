@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M7K8WHDRVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-M7K8WHDRVB');
+  // 大事なボタンのクリックを記録（LINE追加・フォーム・お手伝い・ふるさと便・Instagram）
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h = a.getAttribute('href') || '', n = '';
+    if (/line\.me\/R\/ti|lin\.ee/.test(h)) n = 'line_add';
+    else if (/docs\.google\.com\/forms/.test(h)) n = (location.pathname.indexOf('furusato') >= 0) ? 'furusato_form' : (location.pathname.indexOf('volunteer') >= 0) ? 'volunteer_form' : 'form_open';
+    else if (/liff\.line\.me|otetsudai\//.test(h)) n = 'otetsudai_open';
+    else if (/furusato\.html/.test(h)) n = 'furusato_open';
+    else if (/volunteer\.html/.test(h)) n = 'volunteer_open';
+    else if (/instagram\.com/.test(h)) n = 'instagram_open';
+    if (n) gtag('event', n, {link_url: a.href, link_text: (a.textContent || '').trim().slice(0, 40)});
+  });
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ボランティア募集（イベント運営・収穫・企画・出荷）｜矢切アグリベース</title>
+<meta name="description" content="千葉県松戸市矢切の畑とイベントを一緒に支えるボランティアを募集しています。イベントの運営、収穫の手伝い、企画、矢切ねぎなどの出荷のお手伝い。できるときに、できることから。">
+<link rel="canonical" href="https://yagiriagribase.github.io/volunteer.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ボランティア募集｜矢切アグリベース">
+<meta property="og:description" content="イベントの運営、収穫、企画、出荷。矢切の畑とイベントを一緒に支える仲間を募集しています。">
+<meta property="og:url" content="https://yagiriagribase.github.io/volunteer.html">
+<meta property="og:image" content="https://yagiriagribase.github.io/images/g5.jpg">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--leek:#3f7d3a;--leek-dark:#24502a;--sprout:#a8c97f;--soil:#6b4a2f;--cream:#faf6ec;--paper:#fff;--sun:#f2b33d;--ink:#2b2b26;--muted:#6b6a60;--line:#e6dfcc;--radius:18px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans JP",sans-serif;color:var(--ink);background:var(--cream);line-height:1.95;font-size:16px}
+  a{color:var(--leek-dark)}
+  h1,h2,h3,.brand{font-family:"Zen Maru Gothic",sans-serif;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:rgba(250,246,236,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header .in{max-width:760px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--leek-dark);text-decoration:none;font-size:1.05rem}
+  .brand svg{width:28px;height:28px}
+  .back{font-size:.88rem;font-weight:700;text-decoration:none}
+  article{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+  .kicker{font-size:.82rem;font-weight:700;color:var(--soil)}
+  h1{font-size:clamp(1.6rem,5vw,2.2rem);color:var(--leek-dark);margin:4px 0 6px}
+  .date{font-size:.85rem;color:var(--muted);margin-bottom:22px}
+  h2{font-size:1.4rem;color:var(--leek-dark);margin:44px 0 12px;padding-left:12px;border-left:6px solid var(--sprout)}
+  h3{font-size:1.1rem;color:var(--leek-dark);margin:28px 0 6px}
+  p{margin:10px 0}
+  figure{margin:16px 0}
+  figure img{width:100%;height:auto;display:block;border-radius:var(--radius)}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:6px;text-align:center}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair figure{margin:0}
+  .pair img{aspect-ratio:3/4;object-fit:cover}
+  ul{margin:10px 0 10px 1.3em}
+  li{margin:6px 0}
+  blockquote{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:.95rem}
+  .issue{background:#fff7e3;border:1px solid #efd9a0;border-radius:var(--radius);padding:4px 20px 10px;margin-top:44px}
+  .issue h2{margin-top:20px;border-left-color:var(--sun)}
+  .cta{background:var(--leek-dark);color:#eef2ea;border-radius:var(--radius);padding:24px 22px;margin-top:44px}
+  .cta h2{color:#fff;border:none;padding:0;margin:0 0 8px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:99px;font-weight:700;text-decoration:none}
+  .btn-line{background:#06c755;color:#fff}
+  .btn-sub{background:#fff;color:var(--leek-dark)}
+  footer{text-align:center;font-size:.82rem;color:var(--muted);padding:24px 20px 40px}
+  .season{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:12px 0}
+  .season figure{margin:0}.season img{aspect-ratio:4/3;object-fit:cover}
+  .season h3{margin:0 0 4px}.season p{margin:0;font-size:.95rem}
+  .s{display:inline-block;color:#fff;font-size:.78rem;font-weight:700;border-radius:99px;padding:1px 10px;margin-bottom:4px}
+  .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 20px 14px;margin:14px 0}
+  dl{display:grid;grid-template-columns:5.5em 1fr;gap:6px 12px;margin:10px 0}dt{font-weight:700;color:var(--leek-dark)}dd{margin:0}
+  .cta p a{color:inherit}
+  @media(max-width:560px){.season{grid-template-columns:1fr}}
+  .kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .kind{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .kind .i{font-size:1.6rem;line-height:1}
+  .kind h3{margin:6px 0 4px}.kind p{margin:0;font-size:.95rem}
+  ol.flow{margin:10px 0 10px 1.4em}
+  @media(max-width:560px){.kinds{grid-template-columns:1fr}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"矢切アグリベース","item":"https://yagiriagribase.github.io/"},
+{"@type":"ListItem","position":2,"name":"ボランティア募集","item":"https://yagiriagribase.github.io/volunteer.html"}]}
+</script>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="./"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#3f7d3a"/><g transform="translate(20 20) scale(.8)"><circle cx="180" cy="100" r="11" fill="#fff"/><circle cx="156.6" cy="156.6" r="11" fill="#fff"/><circle cx="100" cy="180" r="11" fill="#fff"/><circle cx="43.4" cy="156.6" r="11" fill="#fff"/><circle cx="20" cy="100" r="11" fill="#fff"/><circle cx="43.4" cy="43.4" r="11" fill="#fff"/><circle cx="100" cy="20" r="11" fill="#fff"/><circle cx="156.6" cy="43.4" r="9" fill="none" stroke="#f5a05c" stroke-width="5"/><path d="M100 66C95 52 82 44 68 43 79 49 89 57 94 74Z" fill="#a8c97f"/><path d="M100 66C105 52 118 44 132 43 121 49 111 57 106 74Z" fill="#a8c97f"/><path d="M100 64 136 136H64Z" fill="#fff"/><path d="M100 100 116 136H84Z" fill="#e8833a"/></g></svg>矢切アグリベース</a>
+  <a class="back" href="./#support">← トップへ戻る</a>
+</div></header>
+<article>
+  <div class="kicker">ボランティア募集</div>
+  <h1>矢切の畑とイベントを、一緒に支えてくれる方を募集しています</h1>
+  <p class="date">千葉県松戸市矢切・できるときに、できることから</p>
+  <p>矢切アグリベースは、まつどSDGsノウエンと唐澤農園、矢切幼稚園など地域の仲間が、矢切の田んぼと畑を守りながら、体験やイベントを開いている取り組みです。</p>
+  <p>畑の作業も、イベントの準備も、たくさんの人の手で成り立っています。「ちょっと手伝ってみたい」「得意なことで関わりたい」という方、ぜひ一緒にやりませんか。</p>
+  <figure><img src="images/g5.jpg" alt="松戸市矢切の田んぼ" width="1000" height="563"></figure>
+
+  <h2>お願いしたいこと</h2>
+  <div class="kinds">
+    <div class="kind"><div class="i">🎪</div><h3>イベントの運営</h3><p>体験の日やイベントでの受付・案内、準備や片づけなど。</p></div>
+    <div class="kind"><div class="i">🧺</div><h3>収穫の手伝い</h3><p>季節の野菜やお米、冬の矢切ねぎの収穫など、畑での作業。</p></div>
+    <div class="kind"><div class="i">💡</div><h3>企画</h3><p>体験やイベントのアイデアを一緒に考え、形にしていくこと。</p></div>
+    <div class="kind"><div class="i">📦</div><h3>出荷のお手伝い</h3><p>採れた野菜の袋詰めや箱詰めなど、お届けするまでの作業。</p></div>
+  </div>
+  <p>ほかにも「写真を撮るのが得意」「SNSで発信できる」など、やってみたいことがあれば申し込みのときに教えてください。</p>
+
+  <h2>申し込みから参加まで</h2>
+  <div class="box"><ol class="flow">
+    <li>下のフォームから、やってみたいことと参加しやすい曜日・時間帯を送ってください</li>
+    <li>お手伝いをお願いしたいことが出てきたら、矢切アグリベースからご連絡します</li>
+    <li>都合が合うときに参加してください。毎回でなくても大丈夫です</li>
+  </ol></div>
+  <p>日にちが決まっているお手伝いは、<a href="otetsudai/">お手伝い募集のページ</a>にものせています。LINEで登録すると、行ける日をえらんで応募できます。</p>
+
+  <h3>はじめてでも大丈夫？</h3>
+  <p>はい。畑仕事やイベント運営の経験がなくても大丈夫です。わからないことは、その場で一緒にやりながら覚えていきましょう。</p>
+  <h3>子どもも参加できますか？</h3>
+  <p>中学生以下の方は、保護者の方と一緒にお申し込みください。</p>
+
+  <div class="cta">
+    <h2>ボランティアに申し込む</h2>
+    <p>入力は3分ほどです。お申し込みの内容は、矢切アグリベースのお手伝いのご連絡にだけ使います。</p>
+    <div class="btns">
+      <a class="btn btn-line" href="https://docs.google.com/forms/d/e/1FAIpQLSf1kMc8o6G04VmQzWxPLR3pqkxhEAE5M4St5tTKX-R_tLphiQ/viewform" target="_blank" rel="noopener">申し込みフォームを開く</a>
+      <a class="btn btn-sub" href="otetsudai/">日にちの決まった募集を見る</a>
+    </div>
+  </div>
+</article>
+<footer>© 矢切アグリベース（まつどSDGsノウエン）</footer>
+</body>
+</html>

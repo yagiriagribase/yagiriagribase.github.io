@@ -13,9 +13,10 @@
     var a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
     var h = a.getAttribute('href') || '', n = '';
     if (/line\.me\/R\/ti|lin\.ee/.test(h)) n = 'line_add';
-    else if (/docs\.google\.com\/forms/.test(h)) n = (location.pathname.indexOf('furusato') >= 0) ? 'furusato_form' : 'form_open';
+    else if (/docs\.google\.com\/forms/.test(h)) n = (location.pathname.indexOf('furusato') >= 0) ? 'furusato_form' : (location.pathname.indexOf('volunteer') >= 0) ? 'volunteer_form' : 'form_open';
     else if (/liff\.line\.me|otetsudai\//.test(h)) n = 'otetsudai_open';
     else if (/furusato\.html/.test(h)) n = 'furusato_open';
+    else if (/volunteer\.html/.test(h)) n = 'volunteer_open';
     else if (/instagram\.com/.test(h)) n = 'instagram_open';
     if (n) gtag('event', n, {link_url: a.href, link_text: (a.textContent || '').trim().slice(0, 40)});
   });
