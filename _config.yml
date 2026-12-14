@@ -1,0 +1,7 @@
+# GitHub Pages：サイトに出さないファイル
+exclude:
+  - CLAUDE.md
+  - README.md
+  - tools
+include:
+  - .well-known
