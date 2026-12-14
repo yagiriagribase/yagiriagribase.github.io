@@ -56,7 +56,11 @@ function setup() {
 
 /* ========== 共通（読み込みは1回の処理につき1シート1回だけ） ========== */
 const MEMO = {};
-function sheet_(key) { return SpreadsheetApp.getActive().getSheetByName(SHEETS[key].name); }
+// このスプレッドシート（お問い合わせフォームのトリガーから動いたときも、必ずこちらに書く）
+const HOME_SS_ID = '1BLIpQwiS3yenK2gnVSg9W0bi6Nth-6Y0x72PaJnFkP8';
+let HOME_SS_;
+function home_() { return HOME_SS_ || (HOME_SS_ = SpreadsheetApp.openById(HOME_SS_ID)); }
+function sheet_(key) { return home_().getSheetByName(SHEETS[key].name); }
 function rows_(key) {
   if (MEMO[key]) return MEMO[key];
   const sh = sheet_(key), head = SHEETS[key].head, last = sh.getLastRow();
