@@ -8,6 +8,17 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-M7K8WHDRVB');
+  // 大事なボタンのクリックを記録（LINE追加・フォーム・お手伝い・ふるさと便・Instagram）
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h = a.getAttribute('href') || '', n = '';
+    if (/line\.me\/R\/ti|lin\.ee/.test(h)) n = 'line_add';
+    else if (/docs\.google\.com\/forms/.test(h)) n = (location.pathname.indexOf('furusato') >= 0) ? 'furusato_form' : 'form_open';
+    else if (/liff\.line\.me|otetsudai\//.test(h)) n = 'otetsudai_open';
+    else if (/furusato\.html/.test(h)) n = 'furusato_open';
+    else if (/instagram\.com/.test(h)) n = 'instagram_open';
+    if (n) gtag('event', n, {link_url: a.href, link_text: (a.textContent || '').trim().slice(0, 40)});
+  });
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
