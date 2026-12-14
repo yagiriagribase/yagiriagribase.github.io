@@ -540,7 +540,7 @@ function testFurusato() {
  */
 function volunteerSetup() {
   const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('VOLUNTEER_NAMES')) props.setProperty('VOLUNTEER_NAMES', 'けーすけ,小田倉');
+  if (!props.getProperty('VOLUNTEER_NAMES')) props.setProperty('VOLUNTEER_NAMES', 'けーすけ,おだ');
   let form;
   if (props.getProperty('VOLUNTEER_FORM_ID')) {
     form = FormApp.openById(props.getProperty('VOLUNTEER_FORM_ID'));
@@ -578,8 +578,8 @@ function volunteerSetup() {
 function volunteerIds_() {
   const names = prop_('VOLUNTEER_NAMES').split(',').map(s => s.trim()).filter(String), out = [];
   names.forEach(n => {
-    const h = rows_('helpers').find(x => String(x['お名前']).indexOf(n) >= 0 && x['LINEユーザーID']);
-    const o = rows_('orgs').find(x => String(x['担当者名']).indexOf(n) >= 0 && x['担当者LINEユーザーID']);
+    const h = rows_('helpers').find(x => String(x['お名前']).trim() === n && x['LINEユーザーID']);
+    const o = rows_('orgs').find(x => String(x['担当者名']).trim() === n && x['担当者LINEユーザーID']);
     const id = h ? h['LINEユーザーID'] : o ? o['担当者LINEユーザーID'] : '';
     if (id) out.push({id, name: n});
   });
