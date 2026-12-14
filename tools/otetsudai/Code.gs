@@ -514,7 +514,11 @@ function furusatoText_(v) {
 }
 function onInquiry(e) {
   const v = k => String(((e && e.namedValues && e.namedValues[k]) || [''])[0] || '');
-  if (!/ふるさと便/.test(v('お問い合わせの種類') + v('お問い合わせ内容'))) return;
+  if (!/ふるさと便/.test(v('お問い合わせの種類') + v('お問い合わせ内容'))) {
+    // ふるさと便以外のお問い合わせも、事務局のLINEに知らせる
+    notifyAdmin_(`【お問い合わせ】${v('お問い合わせの種類')}\nお名前：${v('お名前')}${v('会社名・団体名・店名') ? '（' + v('会社名・団体名・店名') + '）' : ''}\nメール：${v('メールアドレス')}\n電話：${v('電話番号') || 'なし'}\n内容：${v('お問い合わせ内容')}\n\nくわしくは「矢切アグリベース お問い合わせ（回答）」のシートで確認できます。`, true);
+    return;
+  }
   prop_('FURUSATO_LINE_IDS').split(',').map(s => s.trim()).filter(String)
     .forEach(id => push_(id, '唐澤農園', furusatoText_(v), true));
   notifyAdmin_('（唐澤さんにも届いています）\n' + furusatoText_(v), true); // 事務局にも知らせる
