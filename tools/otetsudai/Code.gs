@@ -174,7 +174,11 @@ function doPost(e) {
     const req = JSON.parse(e.postData.contents || '{}');
     // LINE公式アカウントのWebhook：グループに招待されたら、グループIDを「記録」に残すだけ（送り先には事務局が手で設定する）
     if (Array.isArray(req.events)) {
-      req.events.forEach(ev => { if (ev.type === 'join' && ev.source && ev.source.type === 'group') addLog_('LINEグループ招待', ev.source.groupId, '公式アカウントがグループに招待されました'); });
+      req.events.forEach(ev => {
+        if (ev.type === 'join' && ev.source && ev.source.type === 'group') addLog_('LINEグループ招待', ev.source.groupId, '公式アカウントがグループに招待されました');
+        // 運営グループに送られた写真は、ドライブの「矢切アグリベース LINE写真」フォルダに保存する
+        if (ev.type === 'message' && ev.message && ev.message.type === 'image' && ev.source && ev.source.groupId && ev.source.groupId === prop_('NOTIFY_GROUP_ID')) savePhoto_(ev);
+      });
       return json_({ok: true});
     }
     const me = verifyLine_(req.idToken);
@@ -623,3 +627,39 @@ function useNotifyGroup() {
   push_(String(g['宛先']), '運営グループ', '矢切アグリベースです。このグループに、お問い合わせ・ふるさと便の予約・ボランティアの申し込みなどのお知らせが届くようになりました。', true);
   Logger.log('運営グループを設定しました');
 }
+
+/* ========== 運営グループの写真をドライブに保存 ==========
+ * 保存先：マイドライブの「矢切アグリベース LINE写真」フォルダ（なければ作る。ID はスクリプトプロパティ PHOTO_FOLDER_ID）
+ * ファイル名：日付_時刻_送った人.jpg ／ 説明欄にLINEのメッセージID
+ * サイトやチラシに使うときは、子どもの顔がはっきり写る写真は保護者の掲載許可があるものだけ
+ */
+function photoFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('PHOTO_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('矢切アグリベース LINE写真');
+  props.setProperty('PHOTO_FOLDER_ID', f.getId());
+  return f;
+}
+function savePhoto_(ev) {
+  try {
+    if (ev.message.contentProvider && ev.message.contentProvider.type !== 'line') return;
+    const token = prop_('LINE_CHANNEL_ACCESS_TOKEN'), headers = {Authorization: 'Bearer ' + token};
+    const res = UrlFetchApp.fetch('https://api-data.line.me/v2/bot/message/' + ev.message.id + '/content', {headers, muteHttpExceptions: true});
+    if (res.getResponseCode() !== 200) { addLog_('写真（保存失敗 ' + res.getResponseCode() + '）', '運営グループ', ev.message.id); return; }
+    let who = '';
+    try {
+      const p = UrlFetchApp.fetch('https://api.line.me/v2/bot/group/' + ev.source.groupId + '/member/' + ev.source.userId, {headers, muteHttpExceptions: true});
+      if (p.getResponseCode() === 200) who = JSON.parse(p.getContentText()).displayName || '';
+    } catch (e) {}
+    const blob = res.getBlob();
+    const ext = /png/.test(blob.getContentType()) ? 'png' : 'jpg';
+    const name = Utilities.formatDate(new Date(ev.timestamp || Date.now()), TZ, 'yyyy-MM-dd_HHmmss') + (who ? '_' + who.replace(/[\\/:*?"<>|]/g, '') : '') + '.' + ext;
+    const file = photoFolder_().createFile(blob.setName(name));
+    file.setDescription('LINE運営グループ message ' + ev.message.id);
+    addLog_('写真を保存', who || '運営グループ', name);
+  } catch (e) {
+    addLog_('写真（保存失敗）', '運営グループ', String(e && e.message || e));
+  }
+}
+function photoSetup() { Logger.log('写真フォルダ: ' + photoFolder_().getUrl()); }
