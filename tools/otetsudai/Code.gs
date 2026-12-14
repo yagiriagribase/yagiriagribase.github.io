@@ -510,13 +510,14 @@ function furusatoSetup() {
   addLog_('設定', '事務局', 'ふるさと便の予約をLINEで知らせる設定をしました（送り先 ' + (prop_('FURUSATO_LINE_IDS') ? 'あり' : 'なし') + '）');
 }
 function furusatoText_(v) {
-  return `【ふるさと便の予約】\nお名前：${v('お名前')}\nメール：${v('メールアドレス')}\n電話：${v('電話番号') || 'なし'}\n内容：${v('お問い合わせ内容')}\n\nお届け時期・価格が決まったら、この方に連絡してください。`;
+  return `【ふるさと便の予約】\nお名前：${v('お名前')}\nメール：${v('メールアドレス')}\n電話：${v('電話番号') || 'なし'}\n内容：${v('お問い合わせ内容')}\n\n2027年1月中旬から順次発送の予約です。価格が決まったら、この方に連絡してください。`;
 }
 function onInquiry(e) {
   const v = k => String(((e && e.namedValues && e.namedValues[k]) || [''])[0] || '');
   if (!/ふるさと便/.test(v('お問い合わせの種類') + v('お問い合わせ内容'))) return;
   prop_('FURUSATO_LINE_IDS').split(',').map(s => s.trim()).filter(String)
     .forEach(id => push_(id, '唐澤農園', furusatoText_(v), true));
+  notifyAdmin_('（唐澤さんにも届いています）\n' + furusatoText_(v), true); // 事務局にも知らせる
 }
 /* 届き方の確認（事務局に送る） */
 function testFurusato() {
