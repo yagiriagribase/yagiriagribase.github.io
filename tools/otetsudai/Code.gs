@@ -114,6 +114,7 @@ function push_(lineUserId, toName, text, important) {
   if (ok && sent + 1 === soft) notifyAdmin_(`【お知らせ】今月のLINEが${soft}通になりました。ここからは中止・前日リマインド・一斉連絡だけを送ります（上限${limit}通）。`, true);
 }
 function notifyAdmin_(text, important) {
+  if (prop_('NOTIFY_GROUP_ID')) { push_(prop_('NOTIFY_GROUP_ID'), '運営グループ', text, important); return; }
   const ids = prop_('ADMIN_LINE_IDS').split(',').map(s => s.trim()).filter(String);
   if (!ids.length) { addLog_('事務局あて', '事務局', text); return; }
   ids.forEach(id => push_(id, '事務局', text, important));
@@ -171,6 +172,11 @@ function doPost(e) {
   let lock = null;
   try {
     const req = JSON.parse(e.postData.contents || '{}');
+    // LINE公式アカウントのWebhook：グループに招待されたら、グループIDを「記録」に残すだけ（送り先には事務局が手で設定する）
+    if (Array.isArray(req.events)) {
+      req.events.forEach(ev => { if (ev.type === 'join' && ev.source && ev.source.type === 'group') addLog_('LINEグループ招待', ev.source.groupId, '公式アカウントがグループに招待されました'); });
+      return json_({ok: true});
+    }
     const me = verifyLine_(req.idToken);
     const fn = API[req.action];
     if (!fn) return json_({ok: false, error: 'unknown action'});
@@ -523,6 +529,7 @@ function onInquiry(e) {
     notifyAdmin_(`【お問い合わせ】${v('お問い合わせの種類')}\nお名前：${v('お名前')}${v('会社名・団体名・店名') ? '（' + v('会社名・団体名・店名') + '）' : ''}\nメール：${v('メールアドレス')}\n電話：${v('電話番号') || 'なし'}\n内容：${v('お問い合わせ内容')}\n\nくわしくは「矢切アグリベース お問い合わせ（回答）」のシートで確認できます。`, true);
     return;
   }
+  if (prop_('NOTIFY_GROUP_ID')) { notifyAdmin_(furusatoText_(v), true); return; }
   prop_('FURUSATO_LINE_IDS').split(',').map(s => s.trim()).filter(String)
     .forEach(id => push_(id, '唐澤農園', furusatoText_(v), true));
   notifyAdmin_('（唐澤さんにも届いています）\n' + furusatoText_(v), true); // 事務局にも知らせる
@@ -592,6 +599,7 @@ function onVolunteer(e) {
   const nv = {};
   e.response.getItemResponses().forEach(r => { const a = r.getResponse(); nv[r.getItem().getTitle()] = Array.isArray(a) ? a.join('、') : String(a); });
   const text = volunteerText_(k => nv[k] || '');
+  if (prop_('NOTIFY_GROUP_ID')) { notifyAdmin_(text, true); return; }
   const admin = prop_('ADMIN_LINE_IDS').split(',').map(s => s.trim()).filter(String);
   volunteerIds_().filter(p => admin.indexOf(p.id) < 0).forEach(p => push_(p.id, p.name, text, true));
   notifyAdmin_(text, true);
@@ -601,4 +609,17 @@ function testVolunteer() {
   const d = {'お名前': 'テスト', 'メールアドレス': 'test@example.com', 'やってみたいこと': '収穫の手伝い', '参加しやすい曜日・時間帯': '土日祝の午前'};
   notifyAdmin_('（テスト）\n' + volunteerText_(k => d[k] || ''), true);
   Logger.log('送り先（事務局以外）: ' + volunteerIds_().map(p => p.name).join('、'));
+}
+
+/* ========== 運営グループへの通知 ==========
+ * 公式アカウント(@194wosjf)を3人のLINEグループに招待すると「記録」に「LINEグループ招待」が残る。
+ * そのあと useNotifyGroup を実行すると、事務局あての通知（お問い合わせ・ふるさと便・ボランティア申し込みなど）がそのグループに届くようになる。
+ * 個人あてに戻すときは、スクリプトプロパティ NOTIFY_GROUP_ID を消す。
+ */
+function useNotifyGroup() {
+  const g = rows_('log').filter(r => r['種類'] === 'LINEグループ招待').pop();
+  if (!g) throw new Error('まだグループへの招待が記録されていません');
+  PropertiesService.getScriptProperties().setProperty('NOTIFY_GROUP_ID', String(g['宛先']));
+  push_(String(g['宛先']), '運営グループ', '矢切アグリベースです。このグループに、お問い合わせ・ふるさと便の予約・ボランティアの申し込みなどのお知らせが届くようになりました。', true);
+  Logger.log('運営グループを設定しました');
 }
