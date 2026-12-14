@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M7K8WHDRVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-M7K8WHDRVB');
+  // 大事なボタンのクリックを記録（LINE追加・フォーム・お手伝い・ふるさと便・Instagram）
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h = a.getAttribute('href') || '', n = '';
+    if (/line\.me\/R\/ti|lin\.ee/.test(h)) n = 'line_add';
+    else if (/docs\.google\.com\/forms/.test(h)) n = (location.pathname.indexOf('furusato') >= 0) ? 'furusato_form' : (location.pathname.indexOf('volunteer') >= 0) ? 'volunteer_form' : 'form_open';
+    else if (/liff\.line\.me|otetsudai\//.test(h)) n = 'otetsudai_open';
+    else if (/furusato\.html/.test(h)) n = 'furusato_open';
+    else if (/volunteer\.html/.test(h)) n = 'volunteer_open';
+    else if (/instagram\.com/.test(h)) n = 'instagram_open';
+    if (n) gtag('event', n, {link_url: a.href, link_text: (a.textContent || '').trim().slice(0, 40)});
+  });
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>取材・メディアの方へ｜松戸・矢切の親子の農業体験と矢切ねぎ｜矢切アグリベース</title>
+<meta name="description" content="千葉県松戸市矢切で、使われなくなった田んぼを親子の手でよみがえらせている「矢切アグリベース」への取材を受け付けています。矢切ねぎの収穫、田植え・稲刈り、ふるさと便、地域の取り組みなど。取材のお申し込みはフォームから。">
+<link rel="canonical" href="https://yagiriagribase.github.io/media.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="取材・メディアの方へ｜矢切アグリベース">
+<meta property="og:description" content="矢切ねぎの収穫、親子の田植え・稲刈り、地域で守る田んぼと畑。取材を受け付けています。">
+<meta property="og:url" content="https://yagiriagribase.github.io/media.html">
+<meta property="og:image" content="https://yagiriagribase.github.io/images/photo-edamame.jpg">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--leek:#3f7d3a;--leek-dark:#24502a;--sprout:#a8c97f;--soil:#6b4a2f;--cream:#faf6ec;--paper:#fff;--sun:#f2b33d;--ink:#2b2b26;--muted:#6b6a60;--line:#e6dfcc;--radius:18px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans JP",sans-serif;color:var(--ink);background:var(--cream);line-height:1.95;font-size:16px}
+  a{color:var(--leek-dark)}
+  h1,h2,h3,.brand{font-family:"Zen Maru Gothic",sans-serif;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:rgba(250,246,236,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header .in{max-width:760px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--leek-dark);text-decoration:none;font-size:1.05rem}
+  .brand svg{width:28px;height:28px}
+  .back{font-size:.88rem;font-weight:700;text-decoration:none}
+  article{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+  .kicker{font-size:.82rem;font-weight:700;color:var(--soil)}
+  h1{font-size:clamp(1.6rem,5vw,2.2rem);color:var(--leek-dark);margin:4px 0 6px}
+  .date{font-size:.85rem;color:var(--muted);margin-bottom:22px}
+  h2{font-size:1.4rem;color:var(--leek-dark);margin:44px 0 12px;padding-left:12px;border-left:6px solid var(--sprout)}
+  h3{font-size:1.1rem;color:var(--leek-dark);margin:28px 0 6px}
+  p{margin:10px 0}
+  figure{margin:16px 0}
+  figure img{width:100%;height:auto;display:block;border-radius:var(--radius)}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:6px;text-align:center}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair figure{margin:0}
+  .pair img{aspect-ratio:3/4;object-fit:cover}
+  ul{margin:10px 0 10px 1.3em}
+  li{margin:6px 0}
+  blockquote{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:.95rem}
+  .issue{background:#fff7e3;border:1px solid #efd9a0;border-radius:var(--radius);padding:4px 20px 10px;margin-top:44px}
+  .issue h2{margin-top:20px;border-left-color:var(--sun)}
+  .cta{background:var(--leek-dark);color:#eef2ea;border-radius:var(--radius);padding:24px 22px;margin-top:44px}
+  .cta h2{color:#fff;border:none;padding:0;margin:0 0 8px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:99px;font-weight:700;text-decoration:none}
+  .btn-line{background:#06c755;color:#fff}
+  .btn-sub{background:#fff;color:var(--leek-dark)}
+  footer{text-align:center;font-size:.82rem;color:var(--muted);padding:24px 20px 40px}
+  .season{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:12px 0}
+  .season figure{margin:0}.season img{aspect-ratio:4/3;object-fit:cover}
+  .season h3{margin:0 0 4px}.season p{margin:0;font-size:.95rem}
+  .s{display:inline-block;color:#fff;font-size:.78rem;font-weight:700;border-radius:99px;padding:1px 10px;margin-bottom:4px}
+  .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 20px 14px;margin:14px 0}
+  dl{display:grid;grid-template-columns:5.5em 1fr;gap:6px 12px;margin:10px 0}dt{font-weight:700;color:var(--leek-dark)}dd{margin:0}
+  .cta p a{color:inherit}
+  @media(max-width:560px){.season{grid-template-columns:1fr}}
+  .kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .kind{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .kind .i{font-size:1.6rem;line-height:1}
+  .kind h3{margin:6px 0 4px}.kind p{margin:0;font-size:.95rem}
+  ol.flow{margin:10px 0 10px 1.4em}
+  .kinds.main .kind{border:2px solid var(--sprout);padding:18px}
+  .kinds.main h3{font-size:1.25rem}
+  @media(max-width:560px){.kinds{grid-template-columns:1fr}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"矢切アグリベース","item":"https://yagiriagribase.github.io/"},
+{"@type":"ListItem","position":2,"name":"取材・メディアの方へ","item":"https://yagiriagribase.github.io/media.html"}]}
+</script>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="./"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#3f7d3a"/><g transform="translate(20 20) scale(.8)"><circle cx="180" cy="100" r="11" fill="#fff"/><circle cx="156.6" cy="156.6" r="11" fill="#fff"/><circle cx="100" cy="180" r="11" fill="#fff"/><circle cx="43.4" cy="156.6" r="11" fill="#fff"/><circle cx="20" cy="100" r="11" fill="#fff"/><circle cx="43.4" cy="43.4" r="11" fill="#fff"/><circle cx="100" cy="20" r="11" fill="#fff"/><circle cx="156.6" cy="43.4" r="9" fill="none" stroke="#f5a05c" stroke-width="5"/><path d="M100 66C95 52 82 44 68 43 79 49 89 57 94 74Z" fill="#a8c97f"/><path d="M100 66C105 52 118 44 132 43 121 49 111 57 106 74Z" fill="#a8c97f"/><path d="M100 64 136 136H64Z" fill="#fff"/><path d="M100 100 116 136H84Z" fill="#e8833a"/></g></svg>矢切アグリベース</a>
+  <a class="back" href="./#contact">← トップへ戻る</a>
+</div></header>
+<article>
+  <div class="kicker">取材・メディアの方へ</div>
+  <h1>矢切アグリベースは、取材を受け付けています</h1>
+  <p class="date">千葉県松戸市矢切・新聞、テレビ、Web、行政の広報など</p>
+  <p>東京のとなりの農業のまち、千葉県松戸市矢切。2021年から、使われなくなった田んぼを親子の手でよみがえらせ、月1回ほど農業体験を開いています。市民団体「まつどSDGsノウエン」と、唐澤農園・矢切幼稚園など地域の仲間による取り組みです。</p>
+  <p>季節の体験やイベントの取材、活動についてのお話など、お気軽にお申し込みください。</p>
+  <figure><img src="images/photo-edamame.jpg" alt="枝豆を収穫して笑顔の子どもと大人たち" width="1400" height="1050"></figure>
+
+  <h2>数字で見る矢切アグリベース</h2>
+  <div class="box"><dl>
+    <dt>参加者</dt><dd>2025年度は、のべ232人。0歳から76歳まで</dd>
+    <dt>リピーター</dt><dd>参加した家族の約7割が「また来たよ」の家族</dd>
+    <dt>はじまり</dt><dd>2021年、唐澤農園の協力で「水田復活プロジェクト」を開始</dd>
+    <dt>受賞</dt><dd>2026年10月、第6回 やさシティ、まつど。ビジネスプランコンテスト 最優秀賞</dd>
+  </dl></div>
+
+  <h2>取材できること</h2>
+  <div class="box"><dl>
+    <dt>2027年1月</dt><dd>矢切ねぎの収穫体験。寒さで甘くなる矢切ねぎを畑から遠くの家族へ届ける<a href="furusato.html">「ふるさと便」</a>の発送開始（1月中旬から順次）</dd>
+    <dt>1/20・2/23</dt><dd>ちば起業家大交流会（幕張メッセ）、テラスモール松戸への出展</dd>
+    <dt>春〜秋</dt><dd>田植え、稲刈り、芋・落花生掘り。泥んこの親子、スカイツリーの見える田んぼ（<a href="taiken.html">体験について</a>）</dd>
+    <dt>通年</dt><dd>耕作放棄地の再生、地域の座談会「矢切の10年後を考える会」、畑での防災キャンプ（<a href="camp-report.html">レポート</a>）</dd>
+  </dl></div>
+  <p>体験の日程は決まり次第、Instagram（<a href="https://www.instagram.com/matsudo_sdgs/" target="_blank" rel="noopener">@matsudo_sdgs</a>）でもお知らせしています。</p>
+
+  <h2>お話しできる人</h2>
+  <ul>
+    <li><b>唐澤さん</b>（唐澤農園・まつどSDGsノウエン）：矢切ねぎ・お米を育てる農家。体験の田んぼと畑を開いている</li>
+    <li><b>小田倉 誠さん</b>（まつどSDGsノウエン／矢切幼稚園）：「矢切の10年後を考える会」で地域をつなぐ</li>
+  </ul>
+  <p>取り組みの想いや仲間の紹介は<a href="about.html">「矢切アグリベースとは」</a>と<a href="partners.html">「仲間たち」</a>のページにまとめています。これまでに紹介していただいたメディアは<a href="about.html#media">こちら</a>。</p>
+
+  <h2>写真素材と撮影について</h2>
+  <ul>
+    <li>季節の体験の写真素材をご用意しています。お申し込みのときにお知らせください</li>
+    <li>お子さんの撮影・お名前の掲載は、保護者の了解がある場合に限らせていただきます</li>
+    <li>体験の日に取材される場合は、参加者に事前にお伝えするため、早めにご相談ください</li>
+  </ul>
+
+  <div class="cta">
+    <h2>取材のお申し込み・お問い合わせ</h2>
+    <p>お問い合わせフォームからお送りください（種類は「取材・メディア」が選ばれた状態で開きます）。内容を確認して、担当からメールでお返事します。</p>
+    <div class="btns">
+      <a class="btn btn-line" href="https://docs.google.com/forms/d/e/1FAIpQLSe3F4j6ebZjQGjA3lvvcDqtlTzSx-YSS5rk-8Sqhhig7IE3Tw/viewform?usp=pp_url&amp;entry.1878081067=%E5%8F%96%E6%9D%90%E3%83%BB%E3%83%A1%E3%83%87%E3%82%A3%E3%82%A2" target="_blank" rel="noopener">取材を申し込む</a>
+      <a class="btn btn-sub" href="./">トップページへ</a>
+    </div>
+  </div>
+</article>
+<footer>© 矢切アグリベース（まつどSDGsノウエン）</footer>
+</body>
+</html>
