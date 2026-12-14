@@ -532,3 +532,73 @@ function testFurusato() {
   const d = {'お名前': 'テスト', 'メールアドレス': 'test@example.com', 'お問い合わせ内容': '【テスト】ふるさと便の予約が入ると、唐澤さんにこの形で届きます'};
   notifyAdmin_(furusatoText_(k => d[k] || ''), true);
 }
+
+/* ========== ボランティア申し込み：フォームを作り、申し込みをLINEで知らせる ==========
+ * 最初に1回 volunteerSetup を実行（フォームと回答シートを作り、送信トリガーを付ける）
+ * 送り先：事務局（ADMIN_LINE_IDS）＋ スクリプトプロパティ VOLUNTEER_NAMES の人
+ *   （「手伝う人」「団体」シートに登録された名前。登録されたら自動で届くようになる）
+ */
+function volunteerSetup() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('VOLUNTEER_NAMES')) props.setProperty('VOLUNTEER_NAMES', 'けーすけ,小田倉');
+  let form;
+  if (props.getProperty('VOLUNTEER_FORM_ID')) {
+    form = FormApp.openById(props.getProperty('VOLUNTEER_FORM_ID'));
+  } else {
+    form = FormApp.create('矢切アグリベース ボランティア申し込み');
+    form.setDescription('矢切の畑とイベントを一緒に支えてくれる方を募集しています。\nやってみたいことと、参加しやすい時間帯を教えてください。お手伝いをお願いしたいことが出てきたら、矢切アグリベースからご連絡します。\n※中学生以下の方は、保護者の方と一緒にお申し込みください。');
+    form.setConfirmationMessage('お申し込みありがとうございます！お手伝いをお願いしたいことが出てきたら、矢切アグリベースからメールなどでご連絡します。');
+    form.addTextItem().setTitle('お名前').setRequired(true);
+    form.addTextItem().setTitle('メールアドレス').setRequired(true)
+      .setValidation(FormApp.createTextValidation().requireTextIsEmail().build());
+    form.addTextItem().setTitle('電話番号').setHelpText('任意。急ぎの連絡が必要なときに使います');
+    form.addCheckboxItem().setTitle('やってみたいこと').setHelpText('いくつでも選べます').setRequired(true)
+      .setChoiceValues(['イベントの運営（受付・案内・準備や片づけ）', '収穫の手伝い', '企画（イベントや体験のアイデアづくり）', '出荷のお手伝い（袋詰め・箱詰めなど）']).showOtherOption(true);
+    form.addCheckboxItem().setTitle('参加しやすい曜日・時間帯').setRequired(true)
+      .setChoiceValues(['平日の午前', '平日の午後', '土日祝の午前', '土日祝の午後', 'その都度相談したい']);
+    form.addMultipleChoiceItem().setTitle('年代')
+      .setChoiceValues(['中学生以下', '高校生', '20代', '30代', '40代', '50代', '60代', '70代以上']);
+    form.addTextItem().setTitle('お住まいの地域').setHelpText('例：松戸市矢切、市川市 など');
+    form.addParagraphTextItem().setTitle('ひとこと').setHelpText('これまでの経験、得意なこと、気になることなど自由に');
+    form.addMultipleChoiceItem().setTitle('何で知りましたか')
+      .setChoiceValues(['Webサイト', 'Instagram', 'LINE', '知り合いから', 'イベント・体験に参加して']).showOtherOption(true);
+    form.addCheckboxItem().setTitle('個人情報の取り扱い').setRequired(true)
+      .setChoiceValues(['お申し込みの内容は、矢切アグリベースのお手伝いのご連絡にだけ使うことに同意します']);
+    const ss = SpreadsheetApp.create('矢切アグリベース ボランティア申し込み（回答）');
+    form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+    props.setProperty('VOLUNTEER_FORM_ID', form.getId());
+    props.setProperty('VOLUNTEER_SHEET_ID', ss.getId());
+  }
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'onVolunteer').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('onVolunteer').forForm(form).onFormSubmit().create();
+  Logger.log('回答用URL: ' + form.getPublishedUrl());
+  Logger.log('回答シート: https://docs.google.com/spreadsheets/d/' + props.getProperty('VOLUNTEER_SHEET_ID'));
+  addLog_('設定', '事務局', 'ボランティア申し込みフォームを設定しました ' + form.getPublishedUrl());
+}
+function volunteerIds_() {
+  const names = prop_('VOLUNTEER_NAMES').split(',').map(s => s.trim()).filter(String), out = [];
+  names.forEach(n => {
+    const h = rows_('helpers').find(x => String(x['お名前']).indexOf(n) >= 0 && x['LINEユーザーID']);
+    const o = rows_('orgs').find(x => String(x['担当者名']).indexOf(n) >= 0 && x['担当者LINEユーザーID']);
+    const id = h ? h['LINEユーザーID'] : o ? o['担当者LINEユーザーID'] : '';
+    if (id) out.push({id, name: n});
+  });
+  return out;
+}
+function volunteerText_(v) {
+  return `【ボランティア申し込み】\nお名前：${v('お名前')}（${v('年代') || '年代なし'}・${v('お住まいの地域') || '地域なし'}）\nやってみたいこと：${v('やってみたいこと')}\n参加しやすい時間：${v('参加しやすい曜日・時間帯')}\nメール：${v('メールアドレス')}\n電話：${v('電話番号') || 'なし'}\nひとこと：${v('ひとこと') || 'なし'}\n\n「矢切アグリベース ボランティア申し込み（回答）」のシートで一覧を見られます。`;
+}
+function onVolunteer(e) {
+  const nv = {};
+  e.response.getItemResponses().forEach(r => { const a = r.getResponse(); nv[r.getItem().getTitle()] = Array.isArray(a) ? a.join('、') : String(a); });
+  const text = volunteerText_(k => nv[k] || '');
+  const admin = prop_('ADMIN_LINE_IDS').split(',').map(s => s.trim()).filter(String);
+  volunteerIds_().filter(p => admin.indexOf(p.id) < 0).forEach(p => push_(p.id, p.name, text, true));
+  notifyAdmin_(text, true);
+}
+/* 届き方の確認（事務局に送る） */
+function testVolunteer() {
+  const d = {'お名前': 'テスト', 'メールアドレス': 'test@example.com', 'やってみたいこと': '収穫の手伝い', '参加しやすい曜日・時間帯': '土日祝の午前'};
+  notifyAdmin_('（テスト）\n' + volunteerText_(k => d[k] || ''), true);
+  Logger.log('送り先（事務局以外）: ' + volunteerIds_().map(p => p.name).join('、'));
+}
