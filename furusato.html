@@ -84,6 +84,21 @@
   .cta p a{color:inherit}
   @media(max-width:560px){.season{grid-template-columns:1fr}}
   .cta ul{margin:8px 0 8px 1.3em}
+  .btn-sun{background:var(--sun);color:#2b2b26}
+  .btn-big{display:block;text-align:center;font-size:1.1rem;padding:15px 22px}
+  .order{background:var(--paper);border:2px solid var(--sun);border-radius:var(--radius);padding:18px 20px;margin:6px 0 22px}
+  .order .price{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;color:var(--leek-dark);font-size:1.25rem;line-height:1.5}
+  .order .price small{font-size:.85rem;font-weight:700;color:var(--muted)}
+  .order ol{list-style:none;margin:12px 0 14px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;counter-reset:st}
+  .order li{margin:0;background:var(--cream);border-radius:12px;padding:8px 6px;text-align:center;font-size:.8rem;line-height:1.45;counter-increment:st}
+  .order li::before{content:counter(st);display:block;font-weight:900;color:var(--leek);font-size:1rem}
+  .order .note{font-size:.82rem;color:var(--muted);margin:10px 0 0;text-align:center}
+  .stick{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(250,246,236,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;justify-content:center;transform:translateY(110%);transition:transform .25s}
+  .stick.on{transform:none}
+  .stick span{font-size:.85rem;font-weight:700;color:var(--leek-dark);line-height:1.4}
+  .stick .btn{padding:10px 20px}
+  body{padding-bottom:72px}
+  @media(max-width:480px){.order ol{grid-template-columns:repeat(2,1fr)}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
@@ -100,7 +115,13 @@
   <div class="kicker">唐澤農園の矢切ねぎ 産地直送便</div>
   <h1>矢切ねぎを、遠くの大切な人へ</h1>
   <p class="date">予約受付中・1箱（約7kg・30本ほど）4,000円＋送料・先着50箱・1月中旬から順次発送</p>
-  <p>「矢切ねぎを、遠くに住む家族や知人に送りたい」。そんな声から、松戸市矢切の<a href="partners/karasawa-nouen.html">唐澤農園</a>の畑から、矢切ねぎを直接お届けする「産地直送便」を準備しています。</p>
+  <div class="order" id="order">
+    <div class="price">1箱（約7kg・30本ほど）4,000円＋送料<br><small>先着50箱・2027年1月中旬から順次発送・銀行振込</small></div>
+    <ol><li>フォームで予約<br>（1分）</li><li>送料と振込先が<br>メールで届く</li><li>銀行振込</li><li>1月中旬から<br>順にお届け</li></ol>
+    <a class="btn btn-sun btn-big" href="https://docs.google.com/forms/d/e/1FAIpQLSdet4cne4GBlt0zQD-RPZiqYEyY3i3-UaLW0P0vpK2j4RvfhQ/viewform" target="_blank" rel="noopener">予約フォームへ進む</a>
+    <p class="note">贈り物にもできます（お届け先を別に入れられます）。<a href="#cancel">キャンセル・返品について</a></p>
+  </div>
+  <p>「矢切ねぎを、遠くに住む家族や知人に送りたい」。そんな声から、松戸市矢切の<a href="partners/karasawa-nouen.html">唐澤農園</a>の畑から、矢切ねぎを直接お届けする「産地直送便」をはじめました。</p>
   <figure><img src="images/g2.jpg" alt="採れたての矢切ねぎの炭火焼き" width="1000" height="702"></figure>
 
   <h2>矢切ねぎって？</h2>
@@ -129,10 +150,11 @@
     <dt>お届け時期</dt><dd>2027年1月中旬から順次発送します（畑の状況によって前後します）</dd>
     <dt>お支払い</dt><dd>銀行振込</dd>
   </dl></div>
+  <p><a class="btn btn-sun" href="https://docs.google.com/forms/d/e/1FAIpQLSdet4cne4GBlt0zQD-RPZiqYEyY3i3-UaLW0P0vpK2j4RvfhQ/viewform" target="_blank" rel="noopener">予約フォームへ進む</a></p>
 
   <h2>予約からお届けまで</h2>
   <div class="box"><dl>
-    <dt>1. 予約</dt><dd>下のボタンからフォームで予約します</dd>
+    <dt>1. 予約</dt><dd>予約フォームに、箱数とお届け先を入れて送ります（1分ほど）</dd>
     <dt>2. ご連絡</dt><dd>唐澤農園から、送料を含めた金額と振込先をメールでお知らせします</dd>
     <dt>3. お支払い</dt><dd>銀行振込でお支払いください</dd>
     <dt>4. お届け</dt><dd>お支払いを確認したあと、1月中旬から予約の順に発送します</dd>
@@ -142,7 +164,7 @@
   <h3>年内に届けてもらえますか？</h3>
   <p>産地直送便は、矢切ねぎがいちばん甘くなる1月中旬からのお届けです。年内はお届けしていません。</p>
   <h3>贈り物にできますか？</h3>
-  <p>できます。フォームの内容欄に「贈り物」と書いてください。お届け先などは、ご連絡のときにうかがいます。</p>
+  <p>できます。予約フォームの「お届け先」に、贈り先のご住所・お名前・電話番号を入れてください。</p>
 
   <h2 id="cancel">キャンセル・返品について</h2>
   <p>矢切ねぎは畑から直接お送りする生鮮品です。ご予約の前に、次のことをご確認ください。</p>
@@ -162,7 +184,7 @@
     <p>専用の予約フォームから、箱数とお届け先を入れて送ってください。1分ほどで終わります。予約は唐澤農園に届き、送料と振込先をメールでお知らせします。</p>
     <p style="font-size:.9rem">ご予約の前に、<a href="#cancel">キャンセル・返品について</a>をご確認ください。</p>
     <div class="btns">
-      <a class="btn btn-sub" href="https://docs.google.com/forms/d/e/1FAIpQLSdet4cne4GBlt0zQD-RPZiqYEyY3i3-UaLW0P0vpK2j4RvfhQ/viewform" target="_blank" rel="noopener">産地直送便を予約する</a>
+      <a class="btn btn-sun" href="https://docs.google.com/forms/d/e/1FAIpQLSdet4cne4GBlt0zQD-RPZiqYEyY3i3-UaLW0P0vpK2j4RvfhQ/viewform" target="_blank" rel="noopener">予約フォームへ進む</a>
     </div>
   </div>
 
@@ -171,6 +193,11 @@
   <p>飲食店・販売店で矢切ねぎを使いたい方も、<a href="https://docs.google.com/forms/d/e/1FAIpQLSe3F4j6ebZjQGjA3lvvcDqtlTzSx-YSS5rk-8Sqhhig7IE3Tw/viewform" target="_blank" rel="noopener">お問い合わせフォーム</a>からご相談ください。</p>
   <p><a href="./">→ 矢切アグリベースのトップページへ</a></p>
 </article>
+<div class="stick" id="stick"><span>矢切ねぎ 産地直送便<br>1箱 4,000円＋送料</span><a class="btn btn-sun" href="https://docs.google.com/forms/d/e/1FAIpQLSdet4cne4GBlt0zQD-RPZiqYEyY3i3-UaLW0P0vpK2j4RvfhQ/viewform" target="_blank" rel="noopener">予約する</a></div>
+<script>
+(function(){var o=document.getElementById('order'),b=document.getElementById('stick');if(!o||!b||!('IntersectionObserver' in window))return;
+new IntersectionObserver(function(e){b.classList.toggle('on',!e[0].isIntersecting&&e[0].boundingClientRect.top<0);}).observe(o);})();
+</script>
 <footer>© 矢切アグリベース（まつどSDGsノウエン）</footer>
 </body>
 </html>
