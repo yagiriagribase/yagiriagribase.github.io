@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M7K8WHDRVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-M7K8WHDRVB');
+  // 大事なボタンのクリックを記録（LINE追加・フォーム・お手伝い・ふるさと便・Instagram）
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h = a.getAttribute('href') || '', n = '';
+    if (/line\.me\/R\/ti|lin\.ee/.test(h)) n = 'line_add';
+    else if (/docs\.google\.com\/forms/.test(h)) n = (location.pathname.indexOf('furusato') >= 0) ? 'furusato_form' : (location.pathname.indexOf('volunteer') >= 0) ? 'volunteer_form' : 'form_open';
+    else if (/liff\.line\.me|otetsudai\//.test(h)) n = 'otetsudai_open';
+    else if (/furusato\.html/.test(h)) n = 'furusato_open';
+    else if (/volunteer\.html/.test(h)) n = 'volunteer_open';
+    else if (/instagram\.com/.test(h)) n = 'instagram_open';
+    if (n) gtag('event', n, {link_url: a.href, link_text: (a.textContent || '').trim().slice(0, 40)});
+  });
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矢切ねぎ（矢切ネギ）のレシピ｜焼きねぎ・アヒージョ・ねぎ味噌｜矢切アグリベース</title>
+<meta name="description" content="千葉県松戸市のブランドねぎ「矢切ねぎ」のおいしい食べ方。白い部分は丸ごと焼きねぎやアヒージョに、青い葉はねぎ味噌に。1本まるごと使い切れるレシピを紹介します。">
+<link rel="canonical" href="https://yagiriagribase.github.io/yagiri-negi-recipe.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="矢切ねぎのレシピ｜焼きねぎ・アヒージョ・ねぎ味噌｜矢切アグリベース">
+<meta property="og:description" content="矢切ねぎを1本まるごと使い切る、かんたんレシピ。">
+<meta property="og:url" content="https://yagiriagribase.github.io/yagiri-negi-recipe.html">
+<meta property="og:image" content="https://yagiriagribase.github.io/images/g2.jpg">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--leek:#3f7d3a;--leek-dark:#24502a;--sprout:#a8c97f;--soil:#6b4a2f;--cream:#faf6ec;--paper:#fff;--sun:#f2b33d;--ink:#2b2b26;--muted:#6b6a60;--line:#e6dfcc;--radius:18px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans JP",sans-serif;color:var(--ink);background:var(--cream);line-height:1.95;font-size:16px}
+  a{color:var(--leek-dark)}
+  h1,h2,h3,.brand{font-family:"Zen Maru Gothic",sans-serif;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:rgba(250,246,236,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header .in{max-width:760px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--leek-dark);text-decoration:none;font-size:1.05rem}
+  .brand svg{width:28px;height:28px}
+  .back{font-size:.88rem;font-weight:700;text-decoration:none}
+  article{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+  .kicker{font-size:.82rem;font-weight:700;color:var(--soil)}
+  h1{font-size:clamp(1.6rem,5vw,2.2rem);color:var(--leek-dark);margin:4px 0 6px}
+  .date{font-size:.85rem;color:var(--muted);margin-bottom:22px}
+  h2{font-size:1.4rem;color:var(--leek-dark);margin:44px 0 12px;padding-left:12px;border-left:6px solid var(--sprout)}
+  h3{font-size:1.1rem;color:var(--leek-dark);margin:28px 0 6px}
+  p{margin:10px 0}
+  figure{margin:16px 0}
+  figure img{width:100%;height:auto;display:block;border-radius:var(--radius)}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:6px;text-align:center}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair figure{margin:0}
+  .pair img{aspect-ratio:3/4;object-fit:cover}
+  ul{margin:10px 0 10px 1.3em}
+  li{margin:6px 0}
+  blockquote{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:.95rem}
+  .issue{background:#fff7e3;border:1px solid #efd9a0;border-radius:var(--radius);padding:4px 20px 10px;margin-top:44px}
+  .issue h2{margin-top:20px;border-left-color:var(--sun)}
+  .cta{background:var(--leek-dark);color:#eef2ea;border-radius:var(--radius);padding:24px 22px;margin-top:44px}
+  .cta h2{color:#fff;border:none;padding:0;margin:0 0 8px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:99px;font-weight:700;text-decoration:none}
+  .btn-line{background:#06c755;color:#fff}
+  .btn-sub{background:#fff;color:var(--leek-dark)}
+  footer{text-align:center;font-size:.82rem;color:var(--muted);padding:24px 20px 40px}
+  .season{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:12px 0}
+  .season figure{margin:0}.season img{aspect-ratio:4/3;object-fit:cover}
+  .season h3{margin:0 0 4px}.season p{margin:0;font-size:.95rem}
+  .s{display:inline-block;color:#fff;font-size:.78rem;font-weight:700;border-radius:99px;padding:1px 10px;margin-bottom:4px}
+  .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 20px 14px;margin:14px 0}
+  dl{display:grid;grid-template-columns:5.5em 1fr;gap:6px 12px;margin:10px 0}dt{font-weight:700;color:var(--leek-dark)}dd{margin:0}
+  .cta p a{color:inherit}
+  @media(max-width:560px){.season{grid-template-columns:1fr}}
+  .cta ul{margin:8px 0 8px 1.3em}
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "矢切アグリベース", "item": "https://yagiriagribase.github.io/"}, {"@type": "ListItem", "position": 2, "name": "矢切ねぎとは", "item": "https://yagiriagribase.github.io/yagiri-negi.html"}, {"@type": "ListItem", "position": 3, "name": "矢切ねぎのレシピ", "item": "https://yagiriagribase.github.io/yagiri-negi-recipe.html"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Recipe", "name": "矢切ねぎの丸ごと焼きねぎ", "description": "太い白い部分を長いまま焼いて、外の皮をむくだけ。中がとろっと甘くなり、矢切ねぎの甘みがいちばんわかる食べ方です。", "author": {"@type": "Organization", "name": "矢切アグリベース"}, "totalTime": "PT20M", "recipeYield": "2人分", "recipeCategory": "副菜", "recipeCuisine": "和食", "keywords": "矢切ねぎ,矢切ネギ,ねぎ,レシピ", "recipeIngredient": ["矢切ねぎ 1〜2本", "塩 少々", "（お好みで）しょうゆ・オリーブオイル"], "recipeInstructions": [{"@type": "HowToStep", "text": "青い葉を切り分け、白い部分は長いまま（グリルやフライパンに入る長さに）切ります。"}, {"@type": "HowToStep", "text": "魚焼きグリルかフライパンで、ときどき転がしながら中火で焼きます。外の皮が黒く焦げるまで10〜15分が目安です。"}, {"@type": "HowToStep", "text": "焦げた外の皮を1枚むきます（熱いので気をつけてください）。"}, {"@type": "HowToStep", "text": "食べやすい長さに切り、塩をふっていただきます。"}], "url": "https://yagiriagribase.github.io/yagiri-negi-recipe.html#yakinegi", "image": "https://yagiriagribase.github.io/images/g2.jpg"}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Recipe", "name": "矢切ねぎのアヒージョ", "description": "オリーブオイルでじっくり煮ると、矢切ねぎがとろとろに。パンにのせて、オイルまでおいしく食べられます。", "author": {"@type": "Organization", "name": "矢切アグリベース"}, "totalTime": "PT20M", "recipeYield": "2〜3人分", "recipeCategory": "副菜", "recipeCuisine": "スペイン料理", "keywords": "矢切ねぎ,矢切ネギ,ねぎ,レシピ", "recipeIngredient": ["矢切ねぎ（白い部分） 1本", "にんにく 1かけ", "オリーブオイル 材料がひたひたになるくらい", "塩 小さじ1/3", "赤唐辛子 1本（お好みで）", "バゲット 適量"], "recipeInstructions": [{"@type": "HowToStep", "text": "矢切ねぎを3〜4cmの長さに切ります。にんにくは包丁の腹でつぶします。"}, {"@type": "HowToStep", "text": "小さめの鍋（スキレット）に、ねぎ・にんにく・赤唐辛子・塩を入れ、オリーブオイルをひたひたに注ぎます。"}, {"@type": "HowToStep", "text": "弱火にかけ、10分ほどじっくり煮ます。ねぎがとろっとやわらかくなったらできあがりです。"}, {"@type": "HowToStep", "text": "バゲットを添えて、ねぎとオイルをのせていただきます。"}], "url": "https://yagiriagribase.github.io/yagiri-negi-recipe.html#ajillo"}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Recipe", "name": "青い葉で作るねぎ味噌", "description": "矢切ねぎの青い葉も捨てずに使えます。ごはんや豆腐にのせる、作りおきの一品です。", "author": {"@type": "Organization", "name": "矢切アグリベース"}, "totalTime": "PT15M", "recipeYield": "作りやすい分量", "recipeCategory": "副菜", "recipeCuisine": "和食", "keywords": "矢切ねぎ,矢切ネギ,ねぎ,レシピ", "recipeIngredient": ["矢切ねぎの青い葉 1本分", "みそ 大さじ2", "砂糖 大さじ1", "みりん 大さじ1", "ごま油 小さじ1"], "recipeInstructions": [{"@type": "HowToStep", "text": "青い葉を細かく刻みます。"}, {"@type": "HowToStep", "text": "フライパンにごま油を熱し、刻んだ葉を中火で炒めます。"}, {"@type": "HowToStep", "text": "しんなりしたら、みそ・砂糖・みりんを加え、弱火で混ぜながら水分をとばします。"}, {"@type": "HowToStep", "text": "ごはんや豆腐、焼いた厚揚げにのせていただきます。冷蔵庫で数日もちます。"}], "url": "https://yagiriagribase.github.io/yagiri-negi-recipe.html#negimiso"}
+</script>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="./"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#3f7d3a"/><g transform="translate(20 20) scale(.8)"><circle cx="180" cy="100" r="11" fill="#fff"/><circle cx="156.6" cy="156.6" r="11" fill="#fff"/><circle cx="100" cy="180" r="11" fill="#fff"/><circle cx="43.4" cy="156.6" r="11" fill="#fff"/><circle cx="20" cy="100" r="11" fill="#fff"/><circle cx="43.4" cy="43.4" r="11" fill="#fff"/><circle cx="100" cy="20" r="11" fill="#fff"/><circle cx="156.6" cy="43.4" r="9" fill="none" stroke="#f5a05c" stroke-width="5"/><path d="M100 66C95 52 82 44 68 43 79 49 89 57 94 74Z" fill="#a8c97f"/><path d="M100 66C105 52 118 44 132 43 121 49 111 57 106 74Z" fill="#a8c97f"/><path d="M100 64 136 136H64Z" fill="#fff"/><path d="M100 100 116 136H84Z" fill="#e8833a"/></g></svg>矢切アグリベース</a>
+  <a class="back" href="./">← トップへ戻る</a>
+</div></header>
+<article>
+  <div class="kicker">松戸・矢切のブランドねぎ</div>
+  <h1>矢切ねぎのレシピ<br>焼きねぎ・アヒージョ・ねぎ味噌</h1>
+  <p class="date">千葉県松戸市矢切／2026年12月</p>
+  <p>白い部分が長く、太く、甘い「<a href="yagiri-negi.html">矢切ねぎ</a>」。火を通すと甘みがぐっと増します。白い部分は焼きねぎやアヒージョに、青い葉はねぎ味噌に。1本まるごと使い切れる食べ方を紹介します。</p>
+  <ul style="margin:8px 0 8px 1.3em"><li><a href="#yakinegi">矢切ねぎの丸ごと焼きねぎ</a></li><li><a href="#ajillo">矢切ねぎのアヒージョ</a></li><li><a href="#negimiso">青い葉で作るねぎ味噌</a></li></ul>
+  <h2 id="yakinegi">矢切ねぎの丸ごと焼きねぎ</h2>
+  <p>太い白い部分を長いまま焼いて、外の皮をむくだけ。中がとろっと甘くなり、矢切ねぎの甘みがいちばんわかる食べ方です。</p>
+  <figure><img src="images/g2.jpg" alt="炭火で焼いた矢切ねぎ" width="1000" height="702" loading="lazy"></figure>
+  <div class="box"><dl><dt>分量</dt><dd>2人分</dd><dt>時間</dt><dd>約20分</dd></dl>
+  <h3>材料</h3><ul><li>矢切ねぎ 1〜2本</li><li>塩 少々</li><li>（お好みで）しょうゆ・オリーブオイル</li></ul>
+  <h3>作り方</h3><ol style="margin:10px 0 10px 1.4em"><li>青い葉を切り分け、白い部分は長いまま（グリルやフライパンに入る長さに）切ります。</li><li>魚焼きグリルかフライパンで、ときどき転がしながら中火で焼きます。外の皮が黒く焦げるまで10〜15分が目安です。</li><li>焦げた外の皮を1枚むきます（熱いので気をつけてください）。</li><li>食べやすい長さに切り、塩をふっていただきます。</li></ol></div>
+  <h2 id="ajillo">矢切ねぎのアヒージョ</h2>
+  <p>オリーブオイルでじっくり煮ると、矢切ねぎがとろとろに。パンにのせて、オイルまでおいしく食べられます。</p>
+  
+  <div class="box"><dl><dt>分量</dt><dd>2〜3人分</dd><dt>時間</dt><dd>約20分</dd></dl>
+  <h3>材料</h3><ul><li>矢切ねぎ（白い部分） 1本</li><li>にんにく 1かけ</li><li>オリーブオイル 材料がひたひたになるくらい</li><li>塩 小さじ1/3</li><li>赤唐辛子 1本（お好みで）</li><li>バゲット 適量</li></ul>
+  <h3>作り方</h3><ol style="margin:10px 0 10px 1.4em"><li>矢切ねぎを3〜4cmの長さに切ります。にんにくは包丁の腹でつぶします。</li><li>小さめの鍋（スキレット）に、ねぎ・にんにく・赤唐辛子・塩を入れ、オリーブオイルをひたひたに注ぎます。</li><li>弱火にかけ、10分ほどじっくり煮ます。ねぎがとろっとやわらかくなったらできあがりです。</li><li>バゲットを添えて、ねぎとオイルをのせていただきます。</li></ol></div>
+  <h2 id="negimiso">青い葉で作るねぎ味噌</h2>
+  <p>矢切ねぎの青い葉も捨てずに使えます。ごはんや豆腐にのせる、作りおきの一品です。</p>
+  
+  <div class="box"><dl><dt>分量</dt><dd>作りやすい分量</dd><dt>時間</dt><dd>約15分</dd></dl>
+  <h3>材料</h3><ul><li>矢切ねぎの青い葉 1本分</li><li>みそ 大さじ2</li><li>砂糖 大さじ1</li><li>みりん 大さじ1</li><li>ごま油 小さじ1</li></ul>
+  <h3>作り方</h3><ol style="margin:10px 0 10px 1.4em"><li>青い葉を細かく刻みます。</li><li>フライパンにごま油を熱し、刻んだ葉を中火で炒めます。</li><li>しんなりしたら、みそ・砂糖・みりんを加え、弱火で混ぜながら水分をとばします。</li><li>ごはんや豆腐、焼いた厚揚げにのせていただきます。冷蔵庫で数日もちます。</li></ol></div>
+  <h2>泥つきねぎの保存のしかた</h2>
+  <p>泥つきのねぎは、泥を落とさずに新聞紙で包み、涼しい場所に立てておくと長持ちします。使う分だけ外の皮をむくと、まっ白な矢切ねぎが出てきます。</p>
+  <div class="cta">
+    <h2>矢切ねぎを、畑から直接</h2>
+    <p>唐澤農園の畑から、寒さで甘くなった矢切ねぎをお届けする「産地直送便」を予約受付中です。1箱（約7kg・30本ほど）4,000円＋送料、1月中旬から順次発送。</p>
+    <div class="btns"><a class="btn btn-sub" href="furusato.html">産地直送便を見る</a></div>
+  </div>
+  <p style="margin-top:24px"><a href="yagiri-negi.html">→ 矢切ねぎとは（旬・特徴・買える場所）</a><br><a href="./">→ 矢切アグリベースのトップページへ</a></p>
+</article>
+<footer>© 矢切アグリベース（まつどSDGsノウエン）</footer>
+</body>
+</html>
