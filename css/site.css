@@ -40,6 +40,12 @@
   .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(20,40,20,.78) 100%)}
   .hero .wrap{position:relative;z-index:2;padding-bottom:56px;width:100%}
+  .hero-season{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.95);color:var(--leek-dark);text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.18);max-width:100%}
+  .hero-season .tag{background:#b4561a;color:#fff;font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:99px}
+  .hero-season .txt{font-size:.9rem;line-height:1.45}
+  .hero-season .txt b{display:block;font-size:1.05rem}
+  .hero-season .go{font-weight:700;font-size:.9rem;white-space:nowrap}
+  .hero-season:hover{background:#fff}
   .hero-place{font-weight:700;letter-spacing:.1em;font-size:.9rem;opacity:.95}
   .hero h1{font-size:clamp(1.55rem,6vw,3.4rem);font-weight:900;margin:8px 0 14px;text-shadow:0 2px 12px rgba(0,0,0,.3)}
   .ib{display:inline-block}
