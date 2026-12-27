@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M7K8WHDRVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-M7K8WHDRVB');
+  // 大事なボタンのクリックを記録（LINE追加・フォーム・お手伝い・ふるさと便・Instagram）
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h = a.getAttribute('href') || '', n = '';
+    if (/line\.me\/R\/ti|lin\.ee/.test(h)) n = 'line_add';
+    else if (/docs\.google\.com\/forms/.test(h)) n = (location.pathname.indexOf('furusato') >= 0) ? 'furusato_form' : (location.pathname.indexOf('volunteer') >= 0) ? 'volunteer_form' : 'form_open';
+    else if (/liff\.line\.me|otetsudai\//.test(h)) n = 'otetsudai_open';
+    else if (/furusato\.html/.test(h)) n = 'furusato_open';
+    else if (/volunteer\.html/.test(h)) n = 'volunteer_open';
+    else if (/instagram\.com/.test(h)) n = 'instagram_open';
+    if (n) gtag('event', n, {link_url: a.href, link_text: (a.textContent || '').trim().slice(0, 40)});
+  });
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>体験・イベントの日のアクセス（坂川親水広場の駐車場）｜矢切アグリベース</title>
+<meta name="description" content="矢切アグリベースの体験・イベントの日の行き方。車の方は、多くの回で坂川親水広場（松戸市上矢切）の駐車場を使います。駐車場は公園の対岸で、はじめてだと入口がわかりにくいので、ポイントをまとめました。">
+<link rel="canonical" href="https://yagiriagribase.github.io/access.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="体験・イベントの日のアクセス｜矢切アグリベース">
+<meta property="og:description" content="車の方は坂川親水広場の駐車場へ。はじめての方向けに、行き方のポイントをまとめました。">
+<meta property="og:url" content="https://yagiriagribase.github.io/access.html">
+<meta property="og:image" content="https://yagiriagribase.github.io/images/h5.jpg">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/images/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--leek:#3f7d3a;--leek-dark:#24502a;--sprout:#a8c97f;--soil:#6b4a2f;--cream:#faf6ec;--paper:#fff;--sun:#f2b33d;--ink:#2b2b26;--muted:#6b6a60;--line:#e6dfcc;--radius:18px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans JP",sans-serif;color:var(--ink);background:var(--cream);line-height:1.95;font-size:16px}
+  a{color:var(--leek-dark)}
+  h1,h2,h3,.brand{font-family:"Zen Maru Gothic",sans-serif;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:rgba(250,246,236,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header .in{max-width:760px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--leek-dark);text-decoration:none;font-size:1.05rem}
+  .brand svg{width:28px;height:28px}
+  .back{font-size:.88rem;font-weight:700;text-decoration:none}
+  article{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+  .kicker{font-size:.82rem;font-weight:700;color:var(--soil)}
+  h1{font-size:clamp(1.6rem,5vw,2.2rem);color:var(--leek-dark);margin:4px 0 6px}
+  .date{font-size:.85rem;color:var(--muted);margin-bottom:22px}
+  h2{font-size:1.4rem;color:var(--leek-dark);margin:44px 0 12px;padding-left:12px;border-left:6px solid var(--sprout)}
+  h3{font-size:1.1rem;color:var(--leek-dark);margin:28px 0 6px}
+  p{margin:10px 0}
+  figure{margin:16px 0}
+  figure img{width:100%;height:auto;display:block;border-radius:var(--radius)}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:6px;text-align:center}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair figure{margin:0}
+  .pair img{aspect-ratio:3/4;object-fit:cover}
+  ul{margin:10px 0 10px 1.3em}
+  li{margin:6px 0}
+  blockquote{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:.95rem}
+  .issue{background:#fff7e3;border:1px solid #efd9a0;border-radius:var(--radius);padding:4px 20px 10px;margin-top:44px}
+  .issue h2{margin-top:20px;border-left-color:var(--sun)}
+  .cta{background:var(--leek-dark);color:#eef2ea;border-radius:var(--radius);padding:24px 22px;margin-top:44px}
+  .cta h2{color:#fff;border:none;padding:0;margin:0 0 8px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:99px;font-weight:700;text-decoration:none}
+  .btn-line{background:#06c755;color:#fff}
+  .btn-sub{background:#fff;color:var(--leek-dark)}
+  footer{text-align:center;font-size:.82rem;color:var(--muted);padding:24px 20px 40px}
+  .season{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:12px 0}
+  .season figure{margin:0}.season img{aspect-ratio:4/3;object-fit:cover}
+  .season h3{margin:0 0 4px}.season p{margin:0;font-size:.95rem}
+  .s{display:inline-block;color:#fff;font-size:.78rem;font-weight:700;border-radius:99px;padding:1px 10px;margin-bottom:4px}
+  .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 20px 14px;margin:14px 0}
+  dl{display:grid;grid-template-columns:5.5em 1fr;gap:6px 12px;margin:10px 0}dt{font-weight:700;color:var(--leek-dark)}dd{margin:0}
+  .cta p a{color:inherit}
+  @media(max-width:560px){.season{grid-template-columns:1fr}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"矢切アグリベース","item":"https://yagiriagribase.github.io/"},
+{"@type":"ListItem","position":2,"name":"アクセス・駐車場","item":"https://yagiriagribase.github.io/access.html"}]}
+</script>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="./"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#3f7d3a"/><g transform="translate(20 20) scale(.8)"><circle cx="180" cy="100" r="11" fill="#fff"/><circle cx="156.6" cy="156.6" r="11" fill="#fff"/><circle cx="100" cy="180" r="11" fill="#fff"/><circle cx="43.4" cy="156.6" r="11" fill="#fff"/><circle cx="20" cy="100" r="11" fill="#fff"/><circle cx="43.4" cy="43.4" r="11" fill="#fff"/><circle cx="100" cy="20" r="11" fill="#fff"/><circle cx="156.6" cy="43.4" r="9" fill="none" stroke="#f5a05c" stroke-width="5"/><path d="M100 66C95 52 82 44 68 43 79 49 89 57 94 74Z" fill="#a8c97f"/><path d="M100 66C105 52 118 44 132 43 121 49 111 57 106 74Z" fill="#a8c97f"/><path d="M100 64 136 136H64Z" fill="#fff"/><path d="M100 100 116 136H84Z" fill="#e8833a"/></g></svg>矢切アグリベース</a>
+  <a class="back" href="./">← トップへ戻る</a>
+</div></header>
+<article>
+  <div class="kicker">体験・イベントの日</div>
+  <h1>アクセス・駐車場</h1>
+  <p class="date">千葉県松戸市矢切／2026年12月更新</p>
+  <p>体験やイベントの集合場所は、回ごとにお申し込みのあとにご案内します。車で来る方は、<strong>多くの回で坂川親水広場（さかがわしんすいひろば・松戸市上矢切）の駐車場</strong>を使います。</p>
+  <p>この駐車場は、はじめてだと入口が少しわかりにくい場所です。来る前に、下のポイントを見ておいてください。</p>
+
+  <h2>車で来る方</h2>
+  <div class="box"><dl>
+    <dt>場所</dt><dd>坂川親水広場の駐車場（無料）。公園の住所は松戸市上矢切1234の2</dd>
+    <dt>台数</dt><dd>30台以上とめられます</dd>
+  </dl></div>
+
+  <h3>迷わないためのポイント</h3>
+  <ul>
+    <li><strong>駐車場は、公園の「川の向こう側」にあります。</strong>坂川をはさんで、公園の対岸です。公園そのものを目指して走ると、通り過ぎやすいので気をつけてください。</li>
+    <li><strong>カーナビは、公園ではなく駐車場を目的地に。</strong>Googleマップで「坂川親水広場 駐車場」と検索すると探しやすいです。</li>
+    <li><strong>まわりは道がせまいところがあります。</strong>ゆっくり走ってください。</li>
+    <li><strong>駐車場から公園へは、駐車場の奥へ進みます。</strong>入ってきた入口のほうではなく、奥に進むと公園に出ます。途中に階段があるので、ベビーカーの方は気をつけてください。</li>
+    <li>集合場所までの道は、お申し込みのあとにご案内します。</li>
+  </ul>
+  <div class="btns">
+    <a class="btn btn-sub" style="border:2px solid var(--leek-dark)" href="https://www.google.com/maps/search/?api=1&query=%E5%9D%82%E5%B7%9D%E8%A6%AA%E6%B0%B4%E5%BA%83%E5%A0%B4%20%E9%A7%90%E8%BB%8A%E5%A0%B4" target="_blank" rel="noopener">Googleマップで駐車場を見る</a>
+    <a class="btn btn-sub" style="border:2px solid var(--line)" href="https://www.google.com/maps/search/?api=1&query=%E5%9D%82%E5%B7%9D%E8%A6%AA%E6%B0%B4%E5%BA%83%E5%A0%B4%20%E6%9D%BE%E6%88%B8%E5%B8%82%E4%B8%8A%E7%9F%A2%E5%88%87" target="_blank" rel="noopener">坂川親水広場の場所</a>
+  </div>
+
+  <h2>電車・バスで来る方</h2>
+  <div class="box"><dl>
+    <dt>バス</dt><dd>松戸駅西口から京成バス「旧矢切高校行き」または「矢切の渡し行き」で「旧矢切高校」下車、坂川親水広場まで歩いて約5分。「矢切経由市川駅行き」で「上矢切」下車なら、歩いて約10分</dd>
+    <dt>電車</dt><dd>北総線「矢切」駅から、坂川親水広場まで歩いて20分ほど</dd>
+  </dl><p style="font-size:.88rem;color:var(--muted)">※バスの時刻は京成バスのサイトでご確認ください。</p></div>
+
+  <h2>坂川親水広場ってどんなところ？</h2>
+  <p>矢切地区の坂川に面した、水とふれあうことをテーマにした松戸市の公園です。築山や健康器具があり、夏にはじゃぶじゃぶ池でも遊べます。体験のあとに、ちょっと寄り道するのもおすすめです。</p>
+  <figure><img loading="lazy" src="images/h5.jpg" alt="坂川親水広場のプレーパーク" width="770" height="483"></figure>
+
+  <div class="cta">
+    <h2>迷ったら、LINEで聞いてください</h2>
+    <p>道がわからないとき、遅れそうなときは、LINE公式アカウントにメッセージをください。</p>
+    <div class="btns">
+      <a class="btn btn-line" href="https://line.me/R/ti/p/@195vovou" target="_blank" rel="noopener">LINEで聞く</a>
+      <a class="btn btn-sub" href="taiken.html">親子の農業体験について</a>
+    </div>
+  </div>
+  <p><a href="./">→ 矢切アグリベースのトップページへ</a></p>
+</article>
+<footer>© 矢切アグリベース（まつどSDGsノウエン）</footer>
+</body>
+</html>
