@@ -83,6 +83,18 @@
   dl{display:grid;grid-template-columns:5.5em 1fr;gap:6px 12px;margin:10px 0}dt{font-weight:700;color:var(--leek-dark)}dd{margin:0}
   .cta p a{color:inherit}
   @media(max-width:560px){.season{grid-template-columns:1fr}}
+/* 活動レポートのカード */
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:12px 0}
+.rcard{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(36,80,42,.07)}
+.rcard:hover{transform:translateY(-2px);transition:.2s}
+.rcard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.rcard .rtxt{padding:12px 14px 16px;display:flex;flex-direction:column;gap:4px}
+.rcard .rmeta{font-size:.8rem;color:var(--muted)}
+.rcard .rtag{display:inline-block;background:#e8f0df;color:var(--leek-dark);font-weight:700;border-radius:99px;padding:0 8px;margin-right:6px}
+.rcard b{font-size:1.02rem;color:var(--leek-dark);line-height:1.4}
+.rcard .rtxt>span:last-child{font-size:.88rem;color:var(--muted)}
+.more-link{text-align:center;margin-top:8px}
+@media (max-width:640px){.rcards{grid-template-columns:1fr;gap:10px}.rcard{flex-direction:row}.rcard img{width:118px;min-height:118px;aspect-ratio:auto;height:auto;flex-shrink:0}.rcard .rtxt{padding:10px 12px}.rcard b{font-size:.98rem}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
@@ -133,10 +145,8 @@
   <p>食育、課外活動、研修など、団体での農業体験もご要望に合わせて相談にのります。<a href="./#contact">お問い合わせ</a>からご連絡ください。</p>
 
   <h2>これまでの体験レポート</h2>
-  <ul>
-    <li><a href="satoimo-report.html">畑で里芋掘り（2026年12月）</a></li>
-    <li><a href="camp-report.html">畑で、家族の防災キャンプをやってみた（2026年11月）</a></li>
-  </ul>
+  <div class="rcards"><a class="rcard" href="satoimo-report.html"><img loading="lazy" src="images/satoimo/field.jpg" alt="冬晴れの里芋畑に集まった親子"><span class="rtxt"><span class="rmeta"><span class="rtag">体験</span>2026年12月</span><b>畑で里芋掘り</b><span>里芋を掘って、蒸して、畑で味わった一日。</span></span></a><a class="rcard" href="camp-report.html"><img loading="lazy" src="images/report/night.jpg" alt="夜の畑で焚き火を囲む"><span class="rtxt"><span class="rmeta"><span class="rtag">体験</span>2026年11月</span><b>畑で、家族の防災キャンプ</b><span>約6家族と1泊2日。テント設営、薪割り、火おこし、ロープワーク。</span></span></a></div>
+  <p class="more-link"><a href="reports.html">活動レポートをすべて見る →</a></p>
 
   <div class="cta">
     <h2>日程は Instagram でお知らせします</h2>

@@ -323,3 +323,16 @@
 .negi-card:hover{transform:translateY(-2px);transition:.2s}
 .negi-note{font-size:.92rem;background:#fff7e3;border-radius:10px;padding:6px 10px;margin:8px 0}
 @media(max-width:760px){.negi-card{grid-template-columns:1fr}.negi-card .ph{min-height:180px;aspect-ratio:16/9}}
+
+/* 活動レポートのカード */
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:12px 0}
+.rcard{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(36,80,42,.07)}
+.rcard:hover{transform:translateY(-2px);transition:.2s}
+.rcard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.rcard .rtxt{padding:12px 14px 16px;display:flex;flex-direction:column;gap:4px}
+.rcard .rmeta{font-size:.8rem;color:var(--muted)}
+.rcard .rtag{display:inline-block;background:#e8f0df;color:var(--leek-dark);font-weight:700;border-radius:99px;padding:0 8px;margin-right:6px}
+.rcard b{font-size:1.02rem;color:var(--leek-dark);line-height:1.4}
+.rcard .rtxt>span:last-child{font-size:.88rem;color:var(--muted)}
+.more-link{text-align:center;margin-top:8px}
+@media (max-width:640px){.rcards{grid-template-columns:1fr;gap:10px}.rcard{flex-direction:row}.rcard img{width:118px;min-height:118px;aspect-ratio:auto;height:auto;flex-shrink:0}.rcard .rtxt{padding:10px 12px}.rcard b{font-size:.98rem}}

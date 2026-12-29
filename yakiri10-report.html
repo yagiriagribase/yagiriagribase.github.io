@@ -75,6 +75,18 @@
   .btn-line{background:#06c755;color:#fff}
   .btn-sub{background:#fff;color:var(--leek-dark)}
   footer{text-align:center;font-size:.82rem;color:var(--muted);padding:24px 20px 40px}
+/* 活動レポートのカード */
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:12px 0}
+.rcard{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(36,80,42,.07)}
+.rcard:hover{transform:translateY(-2px);transition:.2s}
+.rcard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.rcard .rtxt{padding:12px 14px 16px;display:flex;flex-direction:column;gap:4px}
+.rcard .rmeta{font-size:.8rem;color:var(--muted)}
+.rcard .rtag{display:inline-block;background:#e8f0df;color:var(--leek-dark);font-weight:700;border-radius:99px;padding:0 8px;margin-right:6px}
+.rcard b{font-size:1.02rem;color:var(--leek-dark);line-height:1.4}
+.rcard .rtxt>span:last-child{font-size:.88rem;color:var(--muted)}
+.more-link{text-align:center;margin-top:8px}
+@media (max-width:640px){.rcards{grid-template-columns:1fr;gap:10px}.rcard{flex-direction:row}.rcard img{width:118px;min-height:118px;aspect-ratio:auto;height:auto;flex-shrink:0}.rcard .rtxt{padding:10px 12px}.rcard b{font-size:.98rem}}
 </style>
 </head>
 <body>
@@ -130,6 +142,9 @@
   <h2>矢切アグリベースについて</h2>
   <p>矢切アグリベースは、市民団体「まつどSDGsノウエン」と、唐澤農園・矢切幼稚園など地域の仲間で取り組むプロジェクトです。2021年から、使われなくなった田んぼを親子の手でよみがえらせ、田植え・稲刈り・芋掘り・矢切ねぎの収穫など、月に1回ほどの農体験を続けています。</p>
   <p><a href="./">→ 矢切アグリベースのトップページへ</a></p>
+  <h2 class="others-r">ほかの活動レポート</h2>
+  <div class="rcards"><a class="rcard" href="satoimo-report.html"><img loading="lazy" src="images/satoimo/field.jpg" alt="冬晴れの里芋畑に集まった親子"><span class="rtxt"><span class="rmeta"><span class="rtag">体験</span>2026年12月</span><b>畑で里芋掘り</b><span>里芋を掘って、蒸して、畑で味わった一日。</span></span></a><a class="rcard" href="camp-report.html"><img loading="lazy" src="images/report/night.jpg" alt="夜の畑で焚き火を囲む"><span class="rtxt"><span class="rmeta"><span class="rtag">体験</span>2026年11月</span><b>畑で、家族の防災キャンプ</b><span>約6家族と1泊2日。テント設営、薪割り、火おこし、ロープワーク。</span></span></a><a class="rcard" href="bizcon.html"><img loading="lazy" src="images/bizcon/award.jpg" alt="最優秀賞のトロフィーと表彰状を手に並ぶ記念写真"><span class="rtxt"><span class="rmeta"><span class="rtag">お知らせ</span>2026年10月</span><b>ビジネスプランコンテストで優勝</b><span>「やさシティ、まつど。」のファイナルで、矢切アグリベースの取り組みが優勝。</span></span></a></div>
+  <p class="more-link"><a href="reports.html">活動レポートをすべて見る →</a>　<a href="./#events">これからのイベント →</a></p>
 </article>
 <footer>© 矢切アグリベース（まつどSDGsノウエン）</footer>
 </body>
